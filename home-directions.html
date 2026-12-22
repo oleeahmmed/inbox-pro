@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Superpowers Brainstorming</title>
+  <style>
+    /*
+     * BRAINSTORM COMPANION FRAME TEMPLATE
+     *
+     * This template provides a consistent frame with:
+     * - OS-aware light/dark theming
+     * - Header branding and connection status
+     * - Scrollable main content area
+     * - CSS helpers for common UI patterns
+     *
+     * Content is injected via placeholder comment in #frame-content.
+     */
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+
+    /* ===== THEME VARIABLES ===== */
+    :root {
+      --bg-primary: #f5f5f7;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #e5e5e7;
+      --border: #d1d1d6;
+      --text-primary: #1d1d1f;
+      --text-secondary: #86868b;
+      --text-tertiary: #aeaeb2;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --success: #34c759;
+      --warning: #ff9f0a;
+      --error: #ff3b30;
+      --selected-bg: #e8f4fd;
+      --selected-border: #0071e3;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1d1d1f;
+        --bg-secondary: #2d2d2f;
+        --bg-tertiary: #3d3d3f;
+        --border: #424245;
+        --text-primary: #f5f5f7;
+        --text-secondary: #86868b;
+        --text-tertiary: #636366;
+        --accent: #0a84ff;
+        --accent-hover: #409cff;
+        --selected-bg: rgba(10, 132, 255, 0.15);
+        --selected-border: #0a84ff;
+      }
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* ===== FRAME STRUCTURE ===== */
+    .brand { display: flex; align-items: center; min-width: 0; overflow: hidden; color: var(--text-secondary); line-height: 1; }
+    .brand a { color: inherit; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; min-width: 0; max-width: 100%; line-height: 1; }
+    .brand-copy { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1; transform: translateY(-1px); }
+    .brand-logo { display: block; height: 1em; width: auto; max-width: 180px; flex-shrink: 0; filter: invert(1); }
+    @media (prefers-color-scheme: dark) {
+      .brand-logo { filter: none; }
+    }
+    .status { font-size: 0.7rem; color: var(--status-color, var(--success)); display: flex; align-items: center; gap: 0.4rem; justify-self: end; white-space: nowrap; line-height: 1; }
+    .status::before { content: ''; width: 6px; height: 6px; background: var(--status-color, var(--success)); border-radius: 50%; }
+
+    .main { flex: 1; overflow-y: auto; }
+    #frame-content { padding: 2rem; min-height: 100%; }
+
+    .header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 0.5rem 1.5rem;
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 1rem;
+      min-height: 42px;
+    }
+    .header .brand { justify-self: start; width: 100%; font-size: 0.75rem; line-height: 1; }
+    .header .status { grid-column: 2; line-height: 1; }
+    .header span {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+    .header .selected-text {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; }
+    h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .subtitle { color: var(--text-secondary); margin-bottom: 1.5rem; }
+    .section { margin-bottom: 2rem; }
+    .label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+
+    /* ===== OPTIONS (for A/B/C choices) ===== */
+    .options { display: flex; flex-direction: column; gap: 0.75rem; }
+    .option {
+      background: var(--bg-secondary);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .option:hover { border-color: var(--accent); }
+    .option.selected { background: var(--selected-bg); border-color: var(--selected-border); }
+    .option .letter {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      width: 1.75rem; height: 1.75rem;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .option.selected .letter { background: var(--accent); color: white; }
+    .option .content { flex: 1; }
+    .option .content h3 { font-size: 0.95rem; margin-bottom: 0.15rem; }
+    .option .content p { color: var(--text-secondary); font-size: 0.85rem; margin: 0; }
+
+    /* ===== CARDS (for showing designs/mockups) ===== */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .card.selected { border-color: var(--selected-border); border-width: 2px; }
+    .card-image { background: var(--bg-tertiary); aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center; }
+    .card-body { padding: 1rem; }
+    .card-body h3 { margin-bottom: 0.25rem; }
+    .card-body p { color: var(--text-secondary); font-size: 0.85rem; }
+
+    /* ===== MOCKUP CONTAINER ===== */
+    .mockup {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .mockup-header {
+      background: var(--bg-tertiary);
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+    .mockup-body { padding: 1.5rem; }
+
+    /* ===== SPLIT VIEW (side-by-side comparison) ===== */
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 700px) { .split { grid-template-columns: 1fr; } }
+
+    /* ===== PROS/CONS ===== */
+    .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .pros, .cons { background: var(--bg-secondary); border-radius: 8px; padding: 1rem; }
+    .pros h4 { color: var(--success); font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .cons h4 { color: var(--error); font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .pros ul, .cons ul { margin-left: 1.25rem; font-size: 0.85rem; color: var(--text-secondary); }
+    .pros li, .cons li { margin-bottom: 0.25rem; }
+
+    /* ===== PLACEHOLDER (for mockup areas) ===== */
+    .placeholder {
+      background: var(--bg-tertiary);
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 2rem;
+      text-align: center;
+      color: var(--text-tertiary);
+    }
+
+    /* ===== INLINE MOCKUP ELEMENTS ===== */
+    .mock-nav { background: var(--accent); color: white; padding: 0.75rem 1rem; display: flex; gap: 1.5rem; font-size: 0.9rem; }
+    .mock-sidebar { background: var(--bg-tertiary); padding: 1rem; min-width: 180px; }
+    .mock-content { padding: 1.5rem; flex: 1; }
+    .mock-button { background: var(--accent); color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.85rem; }
+    .mock-input { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <!-- BRANDING -->
+    <details data-pages-nav></details>
+    <div class="status">Connecting…</div>
+  </div>
+
+  <div class="main">
+    <div id="frame-content">
+      <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3z M3 13h5l1 3h6l1-3h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-posts" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M21 15l-5-5L5 21" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11M11 20V5M17 20v-8M2 20h20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<style>
+  .hd { text-align:left; background:#fff; color:#1B2430; padding:24px 26px 30px; border-radius:16px; font-family:"Hind Siliguri",system-ui,sans-serif; }
+  .hd > h2 { margin:0 0 6px; font-size:26px; color:#1B2430; }
+  .hd > p { color:#5A6476; max-width:76ch; margin:0 0 6px; }
+  .opt { margin-top:34px; cursor:pointer; border-radius:20px; outline:3px solid transparent; outline-offset:4px; }
+  .opt.selected { outline-color:#2F6FDE; }
+  .opt-h { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:10px; }
+  .opt-h h3 { margin:0; font-size:22px; }
+  .opt-h p { margin:3px 0 0; color:#5A6476; max-width:66ch; font-size:14px; }
+  .sw { display:flex; gap:5px; }
+  .sw i { width:30px; height:30px; border-radius:8px; border:1px solid rgba(0,0,0,.08); }
+  .meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:4px 20px; font-size:13.5px; margin-top:10px; color:#3C4656; }
+  .meta b { display:block; color:#1B2430; }
+  svg.ic { width:18px; height:18px; flex-shrink:0; }
+  .frame { border-radius:18px; overflow:hidden; min-height:600px; position:relative; }
+  .av { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; flex-shrink:0; }
+  @media (prefers-reduced-motion: reduce){ .hd *{ animation:none !important; transition:none !important; } }
+
+  /* ═════════ D · Cobalt Bento ═════════ */
+  .D { --ink:#0B1533; --mut:#6A7391; --line:#E3E7F2; --bg:#F4F6FC; --cob:#2546F5; --cob2:#5C78FF; --coral:#FF5E5B; --mint:#19C79A; --sun:#FFC53D;
+       background:var(--bg); color:var(--ink); font-family:"Bricolage Grotesque","Noto Sans Bengali",sans-serif; padding:18px 20px 92px; }
+  .D .top { display:flex; align-items:center; gap:14px; }
+  .D .logo { font-weight:800; font-size:20px; letter-spacing:-.02em; display:flex; align-items:center; gap:8px; }
+  .D .logo b { width:26px; height:26px; border-radius:8px; background:var(--cob); display:inline-block; position:relative; }
+  .D .logo b::after { content:""; position:absolute; inset:7px; border-radius:50%; background:#fff; }
+  .D .cmd { flex:1; max-width:460px; margin-left:auto; display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px 12px; color:var(--mut); font-size:14px; }
+  .D .cmd kbd { margin-left:auto; font:inherit; font-size:12px; border:1px solid var(--line); border-radius:6px; padding:0 6px; }
+  .D .me { width:34px; height:34px; border-radius:50%; background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; }
+  .D h1 { font-size:34px; line-height:1.1; letter-spacing:-.03em; margin:22px 0 4px; font-weight:700; }
+  .D .lede { color:var(--mut); font-size:15px; margin:0 0 16px; }
+  .D .bento { display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:minmax(110px,auto); gap:12px; }
+  .D .tile { background:#fff; border:1px solid var(--line); border-radius:20px; padding:14px 16px; position:relative; overflow:hidden; }
+  .D .tile h4 { margin:0 0 8px; font-size:14px; font-weight:600; color:var(--mut); }
+  .D .ai { grid-column:span 2; grid-row:span 2; background:linear-gradient(160deg,var(--cob),#1A2FB8); color:#fff; border:none; }
+  .D .ai h4 { color:rgba(255,255,255,.75); }
+  .D .orb { position:absolute; right:-40px; top:-40px; width:190px; height:190px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #9DB0FF, var(--cob2) 45%, transparent 70%); animation:breathe 4s ease-in-out infinite; opacity:.9; }
+  @keyframes breathe { 50% { transform:scale(1.12); opacity:.65; } }
+  .D .ai .big { font-size:58px; font-weight:800; letter-spacing:-.04em; line-height:1; position:relative; }
+  .D .ai .live { display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.15); border-radius:20px; padding:3px 10px; font-size:12.5px; margin-top:10px; position:relative; }
+  .D .ai .live i { width:7px; height:7px; border-radius:50%; background:var(--mint); animation:blink 1.4s infinite; }
+  @keyframes blink { 50% { opacity:.2; } }
+  .D .ai ul { list-style:none; padding:0; margin:14px 0 0; position:relative; font-size:14px; }
+  .D .ai li { padding:7px 0; border-top:1px solid rgba(255,255,255,.15); }
+  .D .need { grid-column:span 2; grid-row:span 2; }
+  .D .row { display:flex; gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--line); font-size:14px; }
+  .D .row .t { flex:1; min-width:0; } .D .row .t small { display:block; color:var(--mut); font-size:12.5px; }
+  .D .pill { font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:20px; }
+  .D .btn { background:var(--ink); color:#fff; border-radius:10px; padding:6px 12px; font-size:12.5px; font-weight:600; }
+  .D .num { font-size:34px; font-weight:800; letter-spacing:-.03em; line-height:1; }
+  .D .sub { color:var(--mut); font-size:12.5px; margin-top:4px; }
+  .D .spark { display:flex; align-items:flex-end; gap:3px; height:34px; margin-top:8px; }
+  .D .spark i { flex:1; background:var(--cob2); border-radius:3px; opacity:.85; }
+  .D .dock { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); display:flex; gap:4px; background:var(--ink); padding:7px; border-radius:20px; box-shadow:0 14px 40px rgba(11,21,51,.3); }
+  .D .dock a { display:flex; align-items:center; gap:7px; color:#B5BFDD; padding:9px 12px; border-radius:14px; font-size:13.5px; text-decoration:none; transition:background .2s,color .2s; }
+  .D .dock a span { max-width:0; overflow:hidden; white-space:nowrap; transition:max-width .25s; }
+  .D .dock a:hover span, .D .dock a.on span { max-width:90px; }
+  .D .dock a.on { background:var(--cob); color:#fff; }
+  .D .dock a:hover { color:#fff; background:rgba(255,255,255,.08); }
+  .D .dock .badge { background:var(--coral); color:#fff; font-size:11px; font-weight:700; border-radius:10px; padding:0 6px; }
+
+  /* ═════════ E · Highlighter ═════════ */
+  .E { --ink:#16161A; --mut:#6B6B76; --line:#E8E8EE; --paper:#FFFFFF; --yel:#FFE94D; --pink:#FF9FCB; --mint:#8EF0C4; --sky:#9CC9FF;
+       background:var(--paper); color:var(--ink); font-family:"Anek Bangla",sans-serif; border:1px solid var(--line); }
+  .E .bar { display:flex; align-items:center; gap:4px; padding:14px 22px; border-bottom:1px solid var(--line); }
+  .E .logo { font-weight:800; font-size:22px; font-stretch:115%; margin-right:22px; letter-spacing:-.01em; }
+  .E .logo u { text-decoration:none; background:linear-gradient(transparent 55%, var(--yel) 55%); }
+  .E .tab { padding:7px 12px; font-size:15px; color:var(--mut); border-radius:8px; position:relative; }
+  .E .tab:hover { color:var(--ink); background:#F5F5F8; }
+  .E .tab.on { color:var(--ink); font-weight:600; }
+  .E .tab.on::after { content:""; position:absolute; left:10px; right:10px; bottom:-15px; height:4px; border-radius:2px; background:var(--ink); }
+  .E .tab em { font-style:normal; background:var(--yel); border-radius:6px; padding:0 5px; font-size:12px; font-weight:700; margin-left:3px; }
+  .E .ask { margin-left:auto; display:flex; align-items:center; gap:8px; border:1.5px solid var(--ink); border-radius:24px; padding:6px 14px; font-size:14px; }
+  .E .body { display:grid; grid-template-columns:1.35fr 1fr; gap:34px; padding:28px 30px 34px; }
+  .E .date { font-size:14px; color:var(--mut); }
+  .E .letter { font-size:28px; line-height:1.45; font-weight:500; font-stretch:105%; letter-spacing:-.005em; margin:6px 0 18px; }
+  .E mark { background:none; color:inherit; background-image:linear-gradient(var(--c,var(--yel)),var(--c,var(--yel))); background-repeat:no-repeat; background-size:0% 70%; background-position:0 85%; padding:0 2px; animation:swipe .7s ease-out forwards; }
+  .E mark.p { --c:var(--pink); animation-delay:.6s; } .E mark.m { --c:var(--mint); animation-delay:1.2s; } .E mark.s { --c:var(--sky); animation-delay:1.8s; }
+  @keyframes swipe { to { background-size:100% 70%; } }
+  .E .acts { display:flex; flex-direction:column; gap:10px; }
+  .E .act { display:flex; align-items:center; gap:12px; padding:12px 14px; border:1.5px solid var(--ink); border-radius:14px; font-size:15px; background:#fff; transition:transform .15s, box-shadow .15s; }
+  .E .act:hover { transform:translate(-2px,-2px); box-shadow:4px 4px 0 var(--ink); }
+  .E .act .t { flex:1; } .E .act small { display:block; color:var(--mut); font-size:13px; }
+  .E .act .go { font-weight:700; font-size:13.5px; white-space:nowrap; }
+  .E .side h4 { font-size:14px; color:var(--mut); font-weight:600; margin:0 0 8px; }
+  .E .stat { display:flex; align-items:baseline; gap:10px; padding:10px 0; border-bottom:1px dashed var(--line); }
+  .E .stat b { font-size:32px; font-weight:700; font-stretch:115%; min-width:92px; }
+  .E .stat span { font-size:14px; color:var(--mut); }
+  .E .notice { margin-top:20px; }
+  .E .ni { font-size:14.5px; padding:8px 0 8px 14px; border-left:3px solid var(--c); margin-bottom:6px; }
+  .E .ni small { display:block; color:var(--mut); font-size:12.5px; }
+
+  /* ═════════ F · Matcha Flow ═════════ */
+  .F { --ink:#1E2B22; --mut:#6E7D72; --bg:#EEF2EA; --card:#FFFFFF; --matcha:#5E8C61; --deep:#2F5233; --peach:#F4A36C; --plum:#8C5E8A; --line:#DDE5D8;
+       background:var(--bg); color:var(--ink); font-family:"Hind Siliguri",sans-serif; display:grid; grid-template-columns:88px 1fr 290px; }
+  .F .rail { background:var(--deep); color:#CFE0CF; display:flex; flex-direction:column; align-items:center; padding:16px 0; gap:4px; }
+  .F .rail .lg { width:42px; height:42px; border-radius:14px 14px 14px 4px; background:var(--peach); color:var(--deep); font-family:"Noto Serif Bengali",serif; font-weight:700; font-size:20px; display:flex; align-items:center; justify-content:center; margin-bottom:14px; }
+  .F .rail a { display:flex; flex-direction:column; align-items:center; gap:3px; width:72px; padding:9px 0; border-radius:16px; font-size:11.5px; color:#CFE0CF; text-decoration:none; position:relative; }
+  .F .rail a:hover { background:rgba(255,255,255,.07); }
+  .F .rail a.on { background:#EEF2EA; color:var(--deep); font-weight:600; }
+  .F .rail a .dot { position:absolute; top:6px; right:16px; width:8px; height:8px; border-radius:50%; background:var(--peach); }
+  .F .rail .grow { flex:1; }
+  .F main { padding:22px 26px; min-width:0; }
+  .F h1 { font-family:"Noto Serif Bengali",serif; font-weight:600; font-size:30px; margin:0; letter-spacing:-.01em; }
+  .F .lede { color:var(--mut); margin:2px 0 18px; font-size:15px; }
+  .F .lanes { background:var(--card); border-radius:26px; padding:16px 18px; }
+  .F .lanes h4 { margin:0 0 4px; font-size:14px; color:var(--mut); font-weight:600; }
+  .F .river { position:relative; height:150px; margin-top:6px; }
+  .F .hours { display:flex; justify-content:space-between; font-size:11.5px; color:var(--mut); border-top:1px solid var(--line); padding-top:4px; }
+  .F .lane { position:absolute; left:0; right:0; height:56px; }
+  .F .lane.ai { top:8px; } .F .lane.you { top:80px; }
+  .F .lane label { position:absolute; left:0; top:-2px; font-size:11.5px; color:var(--mut); }
+  .F .bub { position:absolute; bottom:6px; border-radius:50%; background:var(--matcha); opacity:.85; transform:scale(0); animation:pop .5s cubic-bezier(.2,.9,.3,1.5) forwards; }
+  .F .lane.you .bub { background:var(--peach); }
+  @keyframes pop { to { transform:scale(1); } }
+  .F .now { position:absolute; top:0; bottom:0; right:6%; border-left:2px dashed var(--plum); }
+  .F .now span { position:absolute; top:-4px; left:6px; font-size:11px; color:var(--plum); font-weight:600; }
+  .F .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px; }
+  .F .c { background:var(--card); border-radius:22px; padding:14px 16px; }
+  .F .c b { font-family:"Noto Serif Bengali",serif; font-size:30px; font-weight:700; display:block; line-height:1.1; color:var(--deep); }
+  .F .c span { font-size:13px; color:var(--mut); }
+  .F .side { background:var(--card); border-left:1px solid var(--line); padding:22px 18px; }
+  .F .side h4 { margin:0 0 10px; font-size:15px; font-family:"Noto Serif Bengali",serif; font-weight:600; }
+  .F .p { display:flex; gap:10px; align-items:center; padding:10px; border-radius:16px; background:var(--bg); margin-bottom:8px; font-size:14px; }
+  .F .p .t { flex:1; min-width:0; } .F .p small { display:block; color:var(--mut); font-size:12.5px; }
+  .F .p .go { background:var(--deep); color:#fff; border-radius:12px; padding:5px 10px; font-size:12px; font-weight:600; }
+  .F .leaf { background:#F6EDE2; border-radius:18px 18px 18px 6px; padding:12px 14px; margin-top:16px; font-size:14px; }
+  .F .leaf b { color:#8A4B1D; }
+
+  @media (max-width:900px){
+    .D .bento { grid-template-columns:1fr 1fr; } .D .ai,.D .need { grid-column:span 2; }
+    .E .body { grid-template-columns:1fr; } .E .tab:not(.on){ display:none; }
+    .F { grid-template-columns:70px 1fr; } .F .side { display:none; } .F .cards { grid-template-columns:1fr; }
+  }
+</style>
+
+<div class="hd">
+<h2>Chatmo — three new home pages</h2>
+<p>Each is a full "Today" home page with its own way to move around the app. Same content in all three: who needs the owner now, how the AI did, and what it noticed. Hover the menus — they react. Click a direction to select it.</p>
+
+<!-- ═════════ D ═════════ -->
+<div class="opt" data-choice="cobalt-bento" onclick="toggleSelect(this)">
+  <div class="opt-h">
+    <div><h3>D · Cobalt Bento</h3><p>Bold and modern. A grid of tiles in different sizes, so the most important thing is the biggest. A living AI "orb" breathes while the AI works. Navigation is a floating dock at the bottom — like a phone, easy with one thumb.</p></div>
+    <div class="sw"><i style="background:#0B1533"></i><i style="background:#2546F5"></i><i style="background:#FF5E5B"></i><i style="background:#19C79A"></i><i style="background:#F4F6FC"></i></div>
+  </div>
+  <div class="frame D">
+    <div class="top">
+      <div class="logo"><b></b>chatmo</div>
+      <div class="cmd"><svg class="ic"><use href="#i-search"/></svg>Search customers, chats, orders — or ask the AI<kbd>/</kbd></div>
+      <div class="me">SB</div>
+    </div>
+    <h1>Good evening, Rumana.</h1>
+    <p class="lede">Since 9am your AI answered 41 chats. 3 people are waiting for you.</p>
+    <div class="bento">
+      <div class="tile ai">
+        <div class="orb"></div>
+        <h4>Your AI today</h4>
+        <div class="big">86%</div>
+        <div style="position:relative;opacity:.85">of chats finished with no help from you</div>
+        <div class="live"><i></i>Replying to 2 people right now</div>
+        <ul>
+          <li>✦ 9 people asked about the Teal Saree today</li>
+          <li>✦ Rafiq became VIP — 4th order, ৳9,800 total</li>
+          <li>✦ 5 questions it couldn't answer — teach it</li>
+        </ul>
+      </div>
+      <div class="tile need">
+        <h4>Waiting for you</h4>
+        <div class="row"><div class="av" style="background:#FFE3E2;color:#C2302D">TR</div><div class="t"><b>Tasnim Rahman</b> <span class="pill" style="background:#FFE3E2;color:#C2302D">Complaint</span><small>Wrong size, wants exchange · 26 min</small></div><span class="btn">Reply</span></div>
+        <div class="row"><div class="av" style="background:#FFF2CC;color:#8A6100">SH</div><div class="t"><b>Sabbir Hossain</b> <span class="pill" style="background:#FFF2CC;color:#8A6100">Discount?</span><small>Wants 2 panjabis for less · 14 min</small></div><span class="btn">Reply</span></div>
+        <div class="row"><div class="av" style="background:#DDF7EE;color:#0E7A5C">NJ</div><div class="t"><b>Nusrat Jahan</b> <span class="pill" style="background:#FFE3E2;color:#C2302D">Hot lead</span><small>Call her today at 8pm</small></div><span class="btn">Remind me</span></div>
+      </div>
+      <div class="tile"><h4>New hot leads</h4><div class="num">12</div><div class="sub">+4 vs yesterday</div></div>
+      <div class="tile"><h4>First reply</h4><div class="num">38s</div><div class="sub">average today</div></div>
+      <div class="tile"><h4>Orders today</h4><div class="num">17</div><div class="spark"><i style="height:30%"></i><i style="height:45%"></i><i style="height:38%"></i><i style="height:60%"></i><i style="height:52%"></i><i style="height:80%"></i><i style="height:100%"></i></div></div>
+      <div class="tile"><h4>Msgs before an order</h4><div class="num">7</div><div class="sub">down from 9 last month</div></div>
+    </div>
+    <nav class="dock">
+      <a class="on"><svg class="ic"><use href="#i-home"/></svg><span>Today</span></a>
+      <a><svg class="ic"><use href="#i-inbox"/></svg><span>Inbox</span><b class="badge">3</b></a>
+      <a><svg class="ic"><use href="#i-users"/></svg><span>Customers</span></a>
+      <a><svg class="ic"><use href="#i-posts"/></svg><span>Posts 💡</span></a>
+      <a><svg class="ic"><use href="#i-chart"/></svg><span>Reports</span></a>
+      <a><svg class="ic"><use href="#i-spark"/></svg><span>Teach AI</span></a>
+      <a><svg class="ic"><use href="#i-gear"/></svg><span>Settings</span></a>
+    </nav>
+  </div>
+  <div class="meta"><div><b>Navigation</b>Floating dock; labels slide out on hover. Same dock on phone.</div><div><b>Feels</b>Energetic, techy, "this is a powerful product".</div><div><b>Signature</b>The breathing AI orb + live "replying now".</div></div>
+</div>
+
+<!-- ═════════ E ═════════ -->
+<div class="opt" data-choice="highlighter" onclick="toggleSelect(this)">
+  <div class="opt-h">
+    <div><h3>E · Highlighter</h3><p>The AI writes you a short daily brief, like a note from your best employee. What matters gets marked with a highlighter pen — the marks swipe in as you open the page. Black ink on white, with highlighter colours. Navigation is simple tabs on top, plus an "Ask Chatmo" box.</p></div>
+    <div class="sw"><i style="background:#16161A"></i><i style="background:#FFE94D"></i><i style="background:#FF9FCB"></i><i style="background:#8EF0C4"></i><i style="background:#9CC9FF"></i></div>
+  </div>
+  <div class="frame E">
+    <div class="bar">
+      <div class="logo"><u>chat</u>mo</div>
+      <span class="tab on">Today</span><span class="tab">Inbox <em>3</em></span><span class="tab">Customers</span><span class="tab">Posts 💡</span><span class="tab">Reports</span><span class="tab">Teach AI</span>
+      <div class="ask"><svg class="ic"><use href="#i-spark"/></svg>Ask Chatmo anything</div>
+    </div>
+    <div class="body">
+      <div>
+        <div class="date">Wednesday, 28 October · 8:12 pm</div>
+        <div class="letter">Good evening, Rumana. I answered <mark>41 chats</mark> since morning. <mark class="p">3 people need you</mark> — one is upset about a wrong size. The <mark class="m">Teal Saree</mark> is today's favourite, and <mark class="s">Rafiq is now a VIP</mark>.</div>
+        <div class="acts">
+          <div class="act"><div class="av" style="background:#FFD9EA">TR</div><div class="t"><b>Tasnim Rahman</b> — wrong size, wants an exchange<small>Waiting 26 min · I didn't argue, I passed it to you</small></div><span class="go">Reply</span></div>
+          <div class="act"><div class="av" style="background:#FFF6B3">SH</div><div class="t"><b>Sabbir Hossain</b> — wants 2 panjabis for less<small>Your rule says fixed price. Want to make an exception?</small></div><span class="go">Decide</span></div>
+          <div class="act"><div class="av" style="background:#CFF8E5">NJ</div><div class="t"><b>Nusrat Jahan</b> — asked for a call at 8pm<small>Hot lead · wedding on Friday · Mirpur 10</small></div><span class="go">Call now</span></div>
+        </div>
+      </div>
+      <div class="side">
+        <h4>Today in numbers</h4>
+        <div class="stat"><b>86%</b><span>chats I finished alone</span></div>
+        <div class="stat"><b>38s</b><span>average first reply</span></div>
+        <div class="stat"><b>12</b><span>new hot leads</span></div>
+        <div class="stat"><b>7</b><span>messages before an order, on average</span></div>
+        <div class="notice">
+          <h4>Things I noticed</h4>
+          <div class="ni" style="--c:#FFE94D">9 people asked about the Teal Saree<small>Most-asked product this week</small></div>
+          <div class="ni" style="--c:#8EF0C4">5 asked "Chittagong delivery time?"<small>I didn't know. Teach me once →</small></div>
+          <div class="ni" style="--c:#FF9FCB">2 people reacted and commented but never messaged 💡<small>Want me to follow up in their comments?</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="meta"><div><b>Navigation</b>Top tabs + "Ask Chatmo" box. Very familiar, zero learning.</div><div><b>Feels</b>Human, clear, personal. The AI feels like a colleague.</div><div><b>Signature</b>Highlighter swipes that mark what matters.</div></div>
+</div>
+
+<!-- ═════════ F ═════════ -->
+<div class="opt" data-choice="matcha-flow" onclick="toggleSelect(this)">
+  <div class="opt-h">
+    <div><h3>F · Matcha Flow</h3><p>Calm and organic. The home shows your day as a river: each bubble is a chat — green ones the AI handled, peach ones you handled — flowing from morning to now. Soft rounded shapes, a Bangla serif for headings. Navigation is a left rail with icons and short labels.</p></div>
+    <div class="sw"><i style="background:#2F5233"></i><i style="background:#5E8C61"></i><i style="background:#F4A36C"></i><i style="background:#8C5E8A"></i><i style="background:#EEF2EA"></i></div>
+  </div>
+  <div class="frame F">
+    <nav class="rail">
+      <div class="lg">চ</div>
+      <a class="on"><svg class="ic"><use href="#i-home"/></svg>Today</a>
+      <a><svg class="ic"><use href="#i-inbox"/></svg>Inbox<i class="dot"></i></a>
+      <a><svg class="ic"><use href="#i-users"/></svg>Customers</a>
+      <a><svg class="ic"><use href="#i-posts"/></svg>Posts 💡</a>
+      <a><svg class="ic"><use href="#i-chart"/></svg>Reports</a>
+      <a><svg class="ic"><use href="#i-spark"/></svg>Teach AI</a>
+      <div class="grow"></div>
+      <a><svg class="ic"><use href="#i-gear"/></svg>Settings</a>
+    </nav>
+    <main>
+      <h1>শুভ সন্ধ্যা, Rumana</h1>
+      <p class="lede">A calm day so far. Your AI handled most chats; 3 are waiting for you.</p>
+      <div class="lanes">
+        <h4>Your day, chat by chat</h4>
+        <div class="river" id="river">
+          <div class="lane ai"><label>AI handled · 41</label></div>
+          <div class="lane you"><label>You handled · 6</label></div>
+          <div class="now"><span>now</span></div>
+        </div>
+        <div class="hours"><span>9am</span><span>12pm</span><span>3pm</span><span>6pm</span><span>8pm</span></div>
+      </div>
+      <div class="cards">
+        <div class="c"><b>86%</b><span>finished by the AI alone</span></div>
+        <div class="c"><b>12</b><span>new hot leads today</span></div>
+        <div class="c"><b>7</b><span>messages before an order</span></div>
+      </div>
+    </main>
+    <aside class="side">
+      <h4>Waiting for you</h4>
+      <div class="p"><div class="av" style="background:#F8D9C4;color:#8A4B1D">TR</div><div class="t"><b>Tasnim</b><small>Wrong size · 26 min</small></div><span class="go">Reply</span></div>
+      <div class="p"><div class="av" style="background:#E7DDF0;color:#5E3C5C">SH</div><div class="t"><b>Sabbir</b><small>Wants a discount</small></div><span class="go">Reply</span></div>
+      <div class="p"><div class="av" style="background:#D7E8D5;color:#2F5233">NJ</div><div class="t"><b>Nusrat</b><small>Call at 8pm</small></div><span class="go">Call</span></div>
+      <div class="leaf"><b>Noticed:</b> 9 people asked about the Teal Saree today. Rafiq is now a VIP. 5 questions need your answer once.</div>
+    </aside>
+  </div>
+  <div class="meta"><div><b>Navigation</b>Left rail, icon + short label, always visible. Simple for non-tech owners.</div><div><b>Feels</b>Peaceful, balanced, trustworthy. Less "tech", more "care".</div><div><b>Signature</b>The day-river of chat bubbles filling in.</div></div>
+</div>
+
+<p style="margin-top:24px">Mix-and-match is fine: e.g. D's dock with E's daily brief, or F's river inside D's bento.</p>
+</div>
+
+<script>
+  // F: fill the day-river with chat bubbles (one orchestrated load moment)
+  (function(){
+    var ai = document.querySelector('.F .lane.ai'), you = document.querySelector('.F .lane.you');
+    if (!ai) return;
+    function add(lane, n, delay0){
+      for (var i = 0; i < n; i++){
+        var b = document.createElement('i'); b.className = 'bub';
+        var s = 8 + Math.random() * 16; b.style.width = b.style.height = s + 'px';
+        b.style.left = (3 + (i / n) * 88 + Math.random() * 3) + '%';
+        b.style.animationDelay = (delay0 + i * 0.05) + 's';
+        lane.appendChild(b);
+      }
+    }
+    add(ai, 41, 0.2); add(you, 6, 1.0);
+  })();
+</script>
+
+    </div>
+  </div>
+
+<script>function toggleSelect(el){el.classList.toggle('selected')}</script><script src="pages-nav.js"></script>
+</body>
+</html>

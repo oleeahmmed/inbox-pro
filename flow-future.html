@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chatmo Flow Future</title>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@100..125,300..800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root, :root[data-theme="night"] {
+    --bg:#050912; --bg2:#0A1120; --glass:rgba(140,170,255,.055); --glass2:rgba(140,170,255,.10); --line:rgba(150,180,255,.13); --line2:rgba(150,180,255,.24);
+    --ink:#E9EFFC; --mut:#8D99B5; --dim:#5B6785;
+    --ai:#36F1C5; --you:#B88CFF; --warn:#FFB86B; --hot:#FF6B8E; --vip:#FFD66B; --blue:#5AB0FF;
+    --aurora:linear-gradient(115deg,#36F1C5 0%,#5AB0FF 50%,#B88CFF 100%);
+    --glow:0 0 26px rgba(54,241,197,.32);
+    --shadow:0 30px 80px -30px rgba(0,0,0,.7);
+    --tipbg:#E9EFFC; --tipink:#0A1120;
+    color-scheme:dark;
+  }
+  :root[data-theme="pearl"] {
+    --bg:#E9EDF6; --bg2:#DEE4F1; --glass:rgba(255,255,255,.66); --glass2:#FFFFFF; --line:rgba(30,50,120,.10); --line2:rgba(30,50,120,.20);
+    --ink:#0D1530; --mut:#55607E; --dim:#8892AC;
+    --ai:#00A98A; --you:#7A4DFF; --warn:#C96F00; --hot:#DB2F59; --vip:#A87D00; --blue:#2F7DF6;
+    --aurora:linear-gradient(115deg,#00C29E 0%,#2F7DF6 50%,#8A55FF 100%);
+    --glow:0 0 24px rgba(47,125,246,.22);
+    --shadow:0 30px 70px -34px rgba(30,50,120,.35);
+    --tipbg:#0D1530; --tipink:#fff;
+    color-scheme:light;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; }
+  body { background:var(--bg); color:var(--ink); font-family:"Hind Siliguri",system-ui,sans-serif; font-size:14.5px; line-height:1.45; transition:background .4s, color .4s; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  svg.ic { width:20px; height:20px; flex-shrink:0; }
+  .disp { font-family:"Anek Bangla",sans-serif; font-stretch:118%; letter-spacing:-.01em; }
+
+  /* ── studio bar (outside the app: for reviewing) ── */
+  .studio { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; padding:14px 22px; border-bottom:1px solid var(--line); }
+  .studio .st-title { flex:1 1 320px; }
+  .studio .st-title b { font-family:"Anek Bangla",sans-serif; font-stretch:115%; font-size:18px; display:block; }
+  .studio .st-title span { color:var(--mut); font-size:13.5px; }
+  .seg { display:inline-flex; background:var(--glass); border:1px solid var(--line); border-radius:999px; padding:3px; }
+  .seg button { border:0; background:none; padding:7px 14px; border-radius:999px; font-size:13.5px; color:var(--mut); }
+  .seg button.on { background:var(--ink); color:var(--bg); font-weight:600; }
+  .seg button:focus-visible, a:focus-visible, .btn:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .navnote { margin:0; padding:10px 22px 0; color:var(--mut); font-size:13.5px; max-width:110ch; }
+  .navnote b { color:var(--ink); }
+
+  /* ── app shell ── */
+  .stage { padding:14px 22px 26px; }
+  .app { position:relative; height:820px; border-radius:28px; overflow:hidden; border:1px solid var(--line); box-shadow:var(--shadow); display:grid;
+         background:
+           radial-gradient(900px 500px at 0% 0%, color-mix(in srgb, var(--ai) 13%, transparent), transparent 60%),
+           radial-gradient(800px 520px at 100% 100%, color-mix(in srgb, var(--you) 14%, transparent), transparent 60%),
+           var(--bg2); }
+  .app::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+                 background-image:radial-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1px); background-size:22px 22px;
+                 mask-image:linear-gradient(180deg,#000,transparent 70%); }
+  .rail, .islandbar, .drawer { display:none; }
+  .app[data-nav="rail"] { grid-template-columns:100px 1fr; }
+  .app[data-nav="rail"] .rail { display:flex; }
+  .app[data-nav="island"] { grid-template-columns:1fr; grid-template-rows:auto 1fr; }
+  .app[data-nav="island"] .islandbar { display:flex; }
+  .app[data-nav="drawer"] { grid-template-columns:78px 1fr; }
+  .app[data-nav="drawer"].pinned { grid-template-columns:264px 1fr; }
+  .app[data-nav="drawer"] .drawer { display:flex; }
+  .app[data-nav="drawer"] main { grid-column:2; }
+  .app[data-nav="island"] .aipill { display:none; }
+  main { position:relative; overflow-y:auto; min-width:0; padding:26px 30px 40px; scrollbar-width:thin; }
+
+  /* ── A · Liquid rail ── */
+  .rail { position:relative; z-index:3; flex-direction:column; align-items:center; padding:18px 0 16px; border-right:1px solid var(--line); background:color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter:blur(18px); }
+  .logo { width:44px; height:44px; border-radius:15px 15px 15px 5px; background:var(--aurora); color:#03101A; font-family:"Anek Bangla",sans-serif; font-weight:800; font-size:22px; display:flex; align-items:center; justify-content:center; box-shadow:var(--glow); flex-shrink:0; }
+  .rail .logo { margin-bottom:18px; }
+  .rail .items { position:relative; flex:1; display:flex; flex-direction:column; gap:4px; width:100%; align-items:center; }
+  .rail .grow { flex:1; }
+  .rail .blob { position:absolute; left:12px; right:12px; top:0; height:62px; border-radius:20px; background:var(--glass2); border:1px solid var(--line2);
+                box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--ai) 10%, transparent), 0 0 30px -6px color-mix(in srgb, var(--ai) 45%, transparent);
+                transition:transform .55s cubic-bezier(.34,1.56,.5,1), height .3s; }
+  .rail .blob::before { content:""; position:absolute; left:-12px; top:18px; bottom:18px; width:4px; border-radius:0 4px 4px 0; background:var(--aurora); box-shadow:var(--glow); }
+  .rail .blob.squish { animation:squish .45s ease; }
+  @keyframes squish { 40% { transform:var(--to) scaleY(1.22) scaleX(.9); } }
+  .navi { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:4px; width:76px; height:62px; justify-content:center; border-radius:20px; font-size:12px; color:var(--mut); text-decoration:none; cursor:pointer; }
+  .navi:hover { color:var(--ink); }
+  .navi.on { color:var(--ink); font-weight:600; }
+  .navi.on svg { color:var(--ai); filter:drop-shadow(0 0 6px color-mix(in srgb, var(--ai) 70%, transparent)); }
+  .badge { position:absolute; top:6px; right:14px; min-width:18px; height:18px; padding:0 5px; border-radius:99px; background:var(--hot); color:#fff; font-size:10.5px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .badge.am { background:var(--warn); color:#1A1000; }
+  .idea { font-size:10px; }
+  .orb { width:40px; height:40px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff 0, var(--ai) 28%, var(--blue) 62%, var(--you) 100%); box-shadow:0 0 0 6px color-mix(in srgb, var(--ai) 12%, transparent), var(--glow); animation:breathe 3.2s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform:scale(.88); box-shadow:0 0 0 12px color-mix(in srgb, var(--ai) 6%, transparent), var(--glow); } }
+  .rail .aistat { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:11px; color:var(--mut); margin-top:12px; text-align:center; line-height:1.2; }
+  .askbtn { display:flex; align-items:center; gap:6px; border:1px solid var(--line2); background:var(--glass); border-radius:14px; padding:8px 10px; font-size:12px; color:var(--ink); }
+  .askbtn kbd { font-family:inherit; font-size:10.5px; color:var(--mut); border:1px solid var(--line2); border-radius:5px; padding:0 4px; }
+  .rail .askbtn { flex-direction:column; gap:2px; width:76px; padding:8px 0; margin-top:8px; }
+
+  /* tooltips with help text (all nav styles) */
+  [data-tip] { position:relative; }
+  [data-tip]:hover::after, [data-tip]:focus-visible::after { content:attr(data-tip); position:absolute; z-index:20; white-space:nowrap; background:var(--tipbg); color:var(--tipink); font-size:12.5px; font-weight:500; padding:6px 10px; border-radius:10px; pointer-events:none; box-shadow:0 10px 30px -10px rgba(0,0,0,.5); }
+  .rail [data-tip]:hover::after { left:calc(100% + 14px); top:50%; transform:translateY(-50%); }
+  .island [data-tip]:hover::after { top:calc(100% + 12px); left:50%; transform:translateX(-50%); }
+  .tip { display:inline-flex; width:18px; height:18px; border-radius:50%; border:1px solid var(--line2); color:var(--mut); font-size:11px; font-weight:700; align-items:center; justify-content:center; cursor:help; font-style:normal; vertical-align:middle; }
+  .tip[data-tip]:hover::after { top:calc(100% + 8px); left:50%; transform:translateX(-50%); white-space:normal; width:240px; }
+
+  /* ── B · Floating island ── */
+  .islandbar { position:relative; z-index:3; align-items:center; gap:16px; padding:16px 26px 6px; }
+  .wordmark { font-family:"Anek Bangla",sans-serif; font-stretch:122%; font-weight:700; font-size:21px; display:flex; align-items:center; gap:10px; flex:1; }
+  .wordmark .logo { width:34px; height:34px; font-size:17px; border-radius:12px 12px 12px 4px; }
+  .island { display:flex; gap:2px; padding:5px; border-radius:999px; background:color-mix(in srgb, var(--bg) 70%, transparent); border:1px solid var(--line2); backdrop-filter:blur(18px); box-shadow:0 14px 40px -18px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06); }
+  .island .navi { flex-direction:row; width:auto; height:42px; padding:0 13px; gap:0; border-radius:999px; font-size:13.5px; }
+  .island .navi .lbl { max-width:0; opacity:0; overflow:hidden; white-space:nowrap; transition:max-width .45s cubic-bezier(.34,1.4,.5,1), opacity .3s, margin .3s; }
+  .island .navi.on { background:var(--ink); color:var(--bg); }
+  .island .navi.on svg { color:var(--bg); filter:none; }
+  .island .navi.on .lbl { max-width:110px; opacity:1; margin-left:8px; }
+  .island .badge { top:2px; right:2px; }
+  .live { flex:1; display:flex; justify-content:flex-end; }
+  .live .cap { display:flex; align-items:center; gap:10px; height:42px; padding:0 8px 0 14px; border-radius:999px; background:color-mix(in srgb, var(--bg) 70%, transparent); border:1px solid var(--line2); font-size:13px; overflow:hidden; transition:background .4s, border-color .4s; white-space:nowrap; }
+  .live .cap .orb { width:20px; height:20px; box-shadow:none; }
+  .live .cap.alert { border-color:color-mix(in srgb, var(--hot) 60%, transparent); background:color-mix(in srgb, var(--hot) 14%, var(--bg)); }
+  .live .cap .act { border:0; border-radius:99px; padding:5px 12px; background:var(--ink); color:var(--bg); font-weight:600; font-size:12.5px; }
+  .live .askbtn { margin-right:10px; height:42px; border-radius:999px; padding:0 14px; }
+
+  /* ── C · Smart drawer ── */
+  .drawer { position:absolute; z-index:6; top:0; bottom:0; left:0; width:78px; flex-direction:column; padding:16px 12px; gap:3px; overflow:hidden;
+            background:color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter:blur(22px); border-right:1px solid var(--line); transition:width .4s cubic-bezier(.3,1.2,.5,1), box-shadow .4s; }
+  .drawer:hover, .app.pinned .drawer { width:264px; }
+  .app:not(.pinned) .drawer:hover { box-shadow:30px 0 60px -20px rgba(0,0,0,.55); }
+  .drawer .dh { display:flex; align-items:center; gap:10px; margin-bottom:14px; min-width:240px; padding-left:5px; }
+  .drawer .dh .logo { width:42px; height:42px; }
+  .drawer .dh b { font-family:"Anek Bangla",sans-serif; font-stretch:122%; font-size:19px; flex:1; }
+  .pin { border:1px solid var(--line2); background:var(--glass); border-radius:10px; font-size:12px; padding:4px 8px; color:var(--mut); }
+  .drawer .navi { flex-direction:row; justify-content:flex-start; width:240px; height:auto; min-height:52px; padding:8px 12px 8px 14px; gap:14px; border-radius:16px; text-align:left; }
+  .drawer .navi .t { min-width:0; overflow:hidden; display:flex; flex-direction:column; line-height:1.25; font-size:14px; white-space:nowrap; }
+  .drawer .navi .t small { font-size:12px; color:var(--dim); font-weight:400; }
+  .drawer .navi.on { background:var(--glass2); box-shadow:inset 3px 0 0 var(--ai); }
+  .drawer .navi .badge { position:static; margin-left:auto; }
+  .drawer .navi:not(:has(.badge)) .t { padding-right:0; }
+  .drawer .sep { flex:1; }
+  .drawer .askbtn { width:240px; justify-content:flex-start; gap:12px; padding:10px 14px; border-radius:16px; font-size:14px; white-space:nowrap; }
+  .drawer .ailine { display:flex; align-items:center; gap:12px; width:240px; padding:10px 8px 4px; font-size:13px; color:var(--mut); white-space:nowrap; }
+  .drawer .ailine .orb { width:34px; height:34px; flex-shrink:0; }
+
+  /* ── page basics ── */
+  .page { display:none; animation:enter .45s ease both; }
+  .page.on { display:block; }
+  @keyframes enter { from { opacity:0; transform:translateY(8px); } }
+  .ph { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:18px; flex-wrap:wrap; }
+  h1 { font-family:"Anek Bangla",sans-serif; font-stretch:118%; font-weight:600; font-size:34px; line-height:1.1; margin:0; letter-spacing:-.015em; }
+  .sub { color:var(--mut); margin:6px 0 0; font-size:15px; max-width:70ch; }
+  h3 { margin:0; font-size:15px; font-weight:600; display:flex; align-items:center; gap:8px; }
+  .panel { position:relative; background:var(--glass); border:1px solid var(--line); border-radius:24px; padding:18px 20px; backdrop-filter:blur(14px); }
+  .btn { border:1px solid var(--line2); background:var(--glass2); border-radius:999px; padding:7px 14px; font-size:13px; font-weight:600; white-space:nowrap; }
+  .btn.pri { background:var(--ink); color:var(--bg); border-color:transparent; }
+  .btn.ai { background:color-mix(in srgb, var(--ai) 18%, transparent); border-color:color-mix(in srgb, var(--ai) 45%, transparent); }
+  .tag { display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:600; padding:2px 9px; border-radius:99px; white-space:nowrap; border:1px solid; }
+  .tag.hot { color:var(--hot); border-color:color-mix(in srgb, var(--hot) 45%, transparent); background:color-mix(in srgb, var(--hot) 10%, transparent); }
+  .tag.vip { color:var(--vip); border-color:color-mix(in srgb, var(--vip) 45%, transparent); background:color-mix(in srgb, var(--vip) 10%, transparent); }
+  .tag.cold { color:var(--blue); border-color:color-mix(in srgb, var(--blue) 45%, transparent); background:color-mix(in srgb, var(--blue) 10%, transparent); }
+  .tag.cx { color:var(--warn); border-color:color-mix(in srgb, var(--warn) 45%, transparent); background:color-mix(in srgb, var(--warn) 10%, transparent); }
+  .tag.ai { color:var(--ai); border-color:color-mix(in srgb, var(--ai) 45%, transparent); background:color-mix(in srgb, var(--ai) 10%, transparent); }
+  .tag.you { color:var(--you); border-color:color-mix(in srgb, var(--you) 45%, transparent); background:color-mix(in srgb, var(--you) 10%, transparent); }
+  .av { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0; color:#0A1120; }
+  .av.a1 { background:#FFC9A8; } .av.a2 { background:#C9B6FF; } .av.a3 { background:#9FF0D8; } .av.a4 { background:#A9D3FF; } .av.a5 { background:#FFE39A; } .av.a6 { background:#FFB3C6; }
+  .muted { color:var(--mut); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { border:1px solid var(--line2); background:transparent; border-radius:99px; padding:5px 12px; font-size:12.5px; color:var(--mut); }
+  .chip.on { background:var(--ink); color:var(--bg); border-color:transparent; font-weight:600; }
+  .chip b { font-weight:700; margin-left:3px; }
+  .new { box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--ai) 40%, transparent); background:color-mix(in srgb, var(--ai) 9%, transparent); }
+  .spark { color:var(--ai); }
+
+  /* ── Today ── */
+  .aipill { display:flex; align-items:center; gap:10px; padding:8px 16px 8px 8px; border-radius:999px; border:1px solid var(--line2); background:var(--glass); font-size:13.5px; }
+  .aipill .orb { width:26px; height:26px; }
+  .tgrid { display:grid; grid-template-columns:1.55fr 1fr; gap:14px; }
+  .streamp { grid-column:1; }
+  .stream { position:relative; height:176px; margin:14px 0 4px; }
+  .lane { position:absolute; left:0; right:0; height:64px; }
+  .lane.ai { top:4px; } .lane.you { top:96px; }
+  .lane label { position:absolute; left:0; top:-2px; font-size:12px; color:var(--mut); z-index:1; }
+  .lane svg.flow { position:absolute; left:0; right:0; bottom:10px; width:100%; height:30px; overflow:visible; }
+  .lane svg.flow path { fill:none; stroke-width:1.5; stroke-dasharray:4 7; animation:flow 2.4s linear infinite; opacity:.6; }
+  @keyframes flow { to { stroke-dashoffset:-44; } }
+  .dot { position:absolute; bottom:12px; border-radius:50%; background:var(--ai); box-shadow:0 0 12px var(--ai); transform:scale(0); animation:pop .5s cubic-bezier(.2,.9,.3,1.5) forwards; }
+  .lane.you .dot { background:var(--you); box-shadow:0 0 12px var(--you); }
+  @keyframes pop { to { transform:scale(1); } }
+  .now { position:absolute; top:-4px; bottom:-4px; right:5%; border-left:1px dashed var(--line2); }
+  .now span { position:absolute; top:-6px; left:8px; font-size:11.5px; color:var(--ai); font-weight:600; }
+  .hours { display:flex; justify-content:space-between; font-size:11.5px; color:var(--dim); border-top:1px solid var(--line); padding-top:6px; }
+  .stats { grid-column:1; display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:14px; }
+  .stat { padding:16px 18px; }
+  .stat b { display:block; font-family:"Anek Bangla",sans-serif; font-stretch:122%; font-size:40px; font-weight:700; line-height:1; letter-spacing:-.02em; }
+  .stat.hero b { background:var(--aurora); -webkit-background-clip:text; background-clip:text; color:transparent; font-size:52px; }
+  .stat span { font-size:13px; color:var(--mut); display:block; margin-top:6px; }
+  .side { grid-column:2; grid-row:1 / span 2; display:flex; flex-direction:column; gap:14px; }
+  .who { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .who:last-child { border-bottom:0; }
+  .who .t { flex:1; min-width:0; }
+  .who .t b { display:block; font-size:14px; }
+  .who .t small { color:var(--mut); font-size:12.5px; display:block; }
+  .count { font-family:"Anek Bangla",sans-serif; font-stretch:120%; background:var(--hot); color:#fff; border-radius:99px; font-size:12px; padding:0 8px; }
+  .noticed { background:linear-gradient(var(--bg2),var(--bg2)) padding-box, var(--aurora) border-box; border:1px solid transparent; }
+  .noticed ul { list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:10px; }
+  .noticed li { display:flex; gap:10px; align-items:flex-start; font-size:13.5px; }
+  .noticed li .spark { flex-shrink:0; }
+  .noticed li a { color:var(--ai); font-weight:600; text-decoration:none; cursor:pointer; white-space:nowrap; }
+
+  /* ── Inbox ── */
+  .inbox { display:grid; grid-template-columns:272px 1fr 268px; gap:14px; height:calc(820px - 150px); }
+  .app[data-nav="island"] .inbox { height:calc(820px - 216px); }
+  .ilist { padding:12px 10px; overflow:auto; display:flex; flex-direction:column; gap:4px; }
+  .ilist .chips { padding:0 4px 8px; }
+  .row { display:flex; gap:10px; align-items:flex-start; padding:10px; border-radius:16px; cursor:pointer; }
+  .row:hover { background:var(--glass); }
+  .row.on { background:var(--glass2); box-shadow:inset 0 0 0 1px var(--line2); }
+  .row .t { flex:1; min-width:0; }
+  .row .t b { font-size:13.5px; display:flex; justify-content:space-between; gap:6px; }
+  .row .t b time { font-weight:400; color:var(--dim); font-size:11.5px; }
+  .row .t small { display:block; color:var(--mut); font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .meta { display:flex; gap:5px; margin-top:4px; }
+  .chat { display:flex; flex-direction:column; padding:0; overflow:hidden; }
+  .chat .top { display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .chat .top .nm { flex:1; min-width:120px; }
+  .chat .top .nm b { display:block; }
+  .chat .top .nm small { color:var(--mut); font-size:12px; }
+  .mode { display:flex; align-items:center; gap:8px; font-size:12.5px; padding:6px 6px 6px 12px; border-radius:99px; border:1px solid color-mix(in srgb, var(--ai) 40%, transparent); background:color-mix(in srgb, var(--ai) 8%, transparent); }
+  .mode.you { border-color:color-mix(in srgb, var(--you) 45%, transparent); background:color-mix(in srgb, var(--you) 10%, transparent); }
+  .msgs { flex:1; overflow:auto; padding:16px; display:flex; flex-direction:column; gap:8px; }
+  .b { max-width:74%; padding:9px 13px; border-radius:18px; font-size:14px; }
+  .b.c { align-self:flex-start; background:var(--glass2); border:1px solid var(--line); border-bottom-left-radius:5px; }
+  .b.ai { align-self:flex-end; background:color-mix(in srgb, var(--ai) 16%, var(--bg2)); border:1px solid color-mix(in srgb, var(--ai) 35%, transparent); border-bottom-right-radius:5px; }
+  .b.me { align-self:flex-end; background:color-mix(in srgb, var(--you) 18%, var(--bg2)); border:1px solid color-mix(in srgb, var(--you) 40%, transparent); border-bottom-right-radius:5px; }
+  .by { font-size:11px; color:var(--dim); align-self:flex-end; margin-bottom:-4px; }
+  .note { align-self:center; font-size:12.5px; color:var(--mut); padding:5px 12px; border-radius:99px; border:1px dashed var(--line2); }
+  .note b { color:var(--ink); }
+  .compose { border-top:1px solid var(--line); padding:12px 14px; display:flex; flex-direction:column; gap:8px; }
+  .compose .sug { display:flex; gap:6px; flex-wrap:wrap; font-size:12px; color:var(--mut); align-items:center; }
+  .compose .box { display:flex; gap:8px; align-items:center; border:1px solid var(--line2); border-radius:16px; padding:8px 8px 8px 14px; color:var(--dim); font-size:13.5px; }
+  .compose .box span { flex:1; }
+  .prof { overflow:auto; }
+  .prof .hd { text-align:center; padding:4px 0 10px; }
+  .prof .hd .av { width:58px; height:58px; margin:0 auto 8px; font-size:18px; }
+  .why { font-size:12.5px; color:var(--mut); background:var(--glass); border:1px solid var(--line); border-radius:14px; padding:9px 11px; margin:8px 0; }
+  .why b { color:var(--ink); }
+  .facts { display:flex; flex-direction:column; gap:3px; margin-top:6px; }
+  .fact { display:flex; justify-content:space-between; gap:8px; font-size:13px; padding:6px 9px; border-radius:10px; }
+  .fact span:first-child { color:var(--mut); }
+  .lbl2 { font-size:12px; color:var(--dim); margin:14px 0 4px; font-weight:600; }
+  .linkb { background:none; border:0; color:var(--ai); font-weight:600; padding:0; font-size:13px; }
+
+  /* ── Customers ── */
+  .cgrid { display:grid; grid-template-columns:250px 1fr; gap:14px; align-items:start; }
+  .seglist { display:flex; flex-direction:column; gap:3px; padding:10px; }
+  .seglist .s { display:flex; justify-content:space-between; padding:9px 12px; border-radius:14px; font-size:13.5px; cursor:pointer; }
+  .seglist .s.on { background:var(--glass2); box-shadow:inset 0 0 0 1px var(--line2); font-weight:600; }
+  .seglist .s em { font-style:normal; color:var(--mut); }
+  .chead { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  .chead .av { width:64px; height:64px; font-size:20px; }
+  .chead .t { flex:1; min-width:200px; }
+  .chead h2 { margin:0; font-family:"Anek Bangla",sans-serif; font-stretch:118%; font-size:26px; font-weight:600; }
+  .nums { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:16px; }
+  .nums div { padding:12px 14px; border-radius:18px; background:var(--glass); border:1px solid var(--line); }
+  .nums b { display:block; font-family:"Anek Bangla",sans-serif; font-stretch:120%; font-size:24px; font-weight:700; }
+  .nums span { font-size:12px; color:var(--mut); }
+  .journey { position:relative; display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:14px; padding-top:6px; }
+  .journey::before { content:""; position:absolute; left:4%; right:4%; top:23px; height:2px; background:var(--aurora); opacity:.7; }
+  .step { position:relative; text-align:center; font-size:12.5px; }
+  .step i { display:flex; width:36px; height:36px; margin:0 auto 8px; border-radius:50%; align-items:center; justify-content:center; font-style:normal; background:var(--bg2); border:1px solid var(--line2); font-size:15px; position:relative; }
+  .step.ideaS i { border-style:dashed; }
+  .step.nowS i { background:var(--ai); color:#03101A; box-shadow:var(--glow); }
+  .step b { display:block; font-size:12.5px; }
+  .step small { color:var(--dim); font-size:11.5px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+
+  /* ── Posts ── */
+  .ideabar { display:flex; gap:12px; align-items:center; padding:12px 16px; border-radius:18px; border:1px dashed color-mix(in srgb, var(--vip) 60%, transparent); background:color-mix(in srgb, var(--vip) 8%, transparent); font-size:13.5px; margin-bottom:14px; }
+  .pgrid { display:grid; grid-template-columns:1.2fr 1fr; gap:14px; }
+  .post { display:grid; grid-template-columns:150px 1fr; gap:16px; }
+  .pimg { border-radius:18px; min-height:170px; background:
+           radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), transparent 40%),
+           linear-gradient(160deg, #2B6CB0, #1E3A8A 55%, #312E81); position:relative; overflow:hidden; }
+  .pimg::after { content:"Blue Block-Print Kurti\A ৳1,450"; white-space:pre; position:absolute; left:12px; bottom:10px; color:#fff; font-size:12px; font-weight:600; line-height:1.3; }
+  .pfun { display:flex; flex-direction:column; gap:7px; margin-top:10px; }
+  .bar { display:grid; grid-template-columns:110px 1fr 44px; align-items:center; gap:10px; font-size:12.5px; }
+  .bar .tr { height:10px; border-radius:99px; background:var(--glass2); overflow:hidden; }
+  .bar .tr i { display:block; height:100%; border-radius:99px; background:var(--aurora); }
+  .bar b { text-align:right; }
+  .cmt { display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); font-size:13.5px; }
+  .cmt:last-child { border-bottom:0; }
+  .cmt .t { flex:1; }
+  .reply { margin-top:6px; padding:7px 11px; border-radius:14px; background:color-mix(in srgb, var(--ai) 10%, transparent); border:1px solid color-mix(in srgb, var(--ai) 30%, transparent); font-size:13px; }
+
+  /* ── Reports ── */
+  .answers { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .ans b { display:block; font-family:"Anek Bangla",sans-serif; font-stretch:122%; font-size:46px; font-weight:700; line-height:1; letter-spacing:-.02em; }
+  .ans p { margin:8px 0 0; font-size:14.5px; }
+  .ans small { display:block; color:var(--mut); margin-top:6px; font-size:12.5px; }
+  .ans.hero b { background:var(--aurora); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .funnel { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+  .fl { display:grid; grid-template-columns:190px 1fr 60px; align-items:center; gap:12px; font-size:13.5px; }
+  .fl .tr { height:30px; border-radius:10px; background:var(--glass); position:relative; overflow:hidden; }
+  .fl .tr i { position:absolute; inset:0 auto 0 0; border-radius:10px; background:var(--aurora); opacity:.85; transform-origin:left; animation:grow 1s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes grow { from { transform:scaleX(0); } }
+  .fl b { text-align:right; font-family:"Anek Bangla",sans-serif; font-stretch:115%; font-size:17px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:8px; }
+  td, th { padding:9px 6px; border-bottom:1px solid var(--line); text-align:left; }
+  th { color:var(--dim); font-weight:600; font-size:12px; }
+  td.n, th.n { text-align:right; }
+
+  /* ── Teach AI ── */
+  .qcard { display:flex; flex-direction:column; gap:8px; padding:14px 0; border-bottom:1px solid var(--line); }
+  .qcard:last-child { border-bottom:0; }
+  .qcard .q { display:flex; justify-content:space-between; gap:10px; font-size:14.5px; font-weight:600; }
+  .qcard .q span { font-weight:400; color:var(--mut); font-size:12.5px; white-space:nowrap; }
+  .field { display:flex; gap:8px; align-items:center; border:1px solid var(--line2); border-radius:14px; padding:6px 6px 6px 12px; background:var(--glass); }
+  .field input { flex:1; border:0; background:none; color:var(--ink); font:inherit; font-size:13.5px; outline:none; min-width:0; }
+  .field input::placeholder { color:var(--dim); }
+  .kgrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .k { padding:12px 14px; border-radius:18px; background:var(--glass); border:1px solid var(--line); font-size:13px; }
+  .k b { display:block; font-size:14px; margin-bottom:2px; }
+  .k span { color:var(--mut); }
+  .slider { position:relative; height:6px; border-radius:99px; background:var(--glass2); margin:16px 0 6px; }
+  .slider i { position:absolute; left:0; top:0; bottom:0; width:35%; border-radius:99px; background:var(--aurora); }
+  .slider em { position:absolute; left:35%; top:50%; width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; background:#fff; box-shadow:var(--glow); }
+  .ends { display:flex; justify-content:space-between; font-size:12px; color:var(--mut); }
+
+  /* ── Settings ── */
+  .sgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .set { display:flex; align-items:center; gap:14px; padding:13px 0; border-bottom:1px solid var(--line); }
+  .set:last-child { border-bottom:0; }
+  .set .t { flex:1; }
+  .set .t b { display:block; font-size:14px; }
+  .set .t small { color:var(--mut); font-size:12.5px; }
+  .tog { width:44px; height:26px; border-radius:99px; background:var(--glass2); border:1px solid var(--line2); position:relative; flex-shrink:0; cursor:pointer; padding:0; }
+  .tog::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:var(--mut); transition:transform .3s cubic-bezier(.34,1.56,.5,1), background .3s; }
+  .tog.on { background:color-mix(in srgb, var(--ai) 30%, transparent); border-color:color-mix(in srgb, var(--ai) 55%, transparent); }
+  .tog.on::after { transform:translateX(18px); background:var(--ai); box-shadow:0 0 10px var(--ai); }
+  .fbcard { display:flex; align-items:center; gap:14px; padding:14px; border-radius:18px; background:var(--glass2); border:1px solid var(--line); }
+  .fbcard .fb { width:44px; height:44px; border-radius:12px; background:#1877F2; color:#fff; font-weight:800; font-size:22px; display:flex; align-items:center; justify-content:center; font-family:Arial,sans-serif; }
+  .select { border:1px solid var(--line2); border-radius:12px; padding:6px 12px; font-size:13px; background:var(--glass); white-space:nowrap; }
+
+  /* ── Ask Chatmo palette ── */
+  .pal { position:fixed; inset:0; z-index:50; display:none; align-items:flex-start; justify-content:center; padding-top:12vh; background:color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter:blur(8px); }
+  .pal.open { display:flex; }
+  .palbox { width:min(620px, calc(100% - 32px)); border-radius:24px; background:var(--bg2); border:1px solid transparent; background:linear-gradient(var(--bg2),var(--bg2)) padding-box, var(--aurora) border-box; box-shadow:0 40px 100px -30px rgba(0,0,0,.7), var(--glow); overflow:hidden; animation:palIn .35s cubic-bezier(.34,1.4,.5,1); }
+  @keyframes palIn { from { opacity:0; transform:translateY(-10px) scale(.97); } }
+  .palin { display:flex; gap:12px; align-items:center; padding:16px 18px; border-bottom:1px solid var(--line); }
+  .palin .orb { width:28px; height:28px; }
+  .palin input { flex:1; border:0; background:none; outline:none; color:var(--ink); font:inherit; font-size:17px; }
+  .palin input::placeholder { color:var(--dim); }
+  .palres { padding:8px; max-height:430px; overflow:auto; }
+  .palres .grp { font-size:11.5px; color:var(--dim); padding:8px 12px 4px; font-weight:600; }
+  .palres a { display:flex; gap:12px; align-items:center; padding:10px 12px; border-radius:14px; cursor:pointer; text-decoration:none; color:var(--ink); font-size:14px; }
+  .palres a:hover, .palres a.sel { background:var(--glass2); }
+  .palres a small { margin-left:auto; color:var(--dim); font-size:12px; }
+  .palfoot { padding:10px 18px; border-top:1px solid var(--line); font-size:12px; color:var(--dim); }
+
+  @media (max-width:1100px) {
+    .tgrid, .pgrid, .two, .sgrid, .cgrid { grid-template-columns:1fr; }
+    .side { grid-column:1; grid-row:auto; }
+    .inbox { grid-template-columns:240px 1fr; } .inbox .prof { display:none; }
+    .answers { grid-template-columns:1fr; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3z M3 13h5l1 3h6l1-3h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-posts" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M21 15l-5-5L5 21" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11M11 20V5M17 20v-8M2 20h20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+
+<header class="studio">
+  <div class="st-title"><b>Chatmo · Flow, futuristic <details data-pages-nav></details></b><span>A clickable mockup. Every menu item opens its page. Switch the menu style and the colours here.</span></div>
+  <div class="seg" id="navSeg" role="group" aria-label="Menu style">
+    <button data-nav="rail" class="on">A · Liquid rail</button><button data-nav="island">B · Floating island</button><button data-nav="drawer">C · Smart drawer</button>
+  </div>
+  <div class="seg" id="themeSeg" role="group" aria-label="Colours">
+    <button data-theme="night" class="on">Aurora Night</button><button data-theme="pearl">Holo Pearl</button>
+  </div>
+</header>
+<p class="navnote" id="navNote"></p>
+
+<div class="stage">
+<div class="app pinned" id="app" data-nav="rail">
+
+  <!-- A · Liquid rail -->
+  <nav class="rail" aria-label="Main">
+    <div class="logo">c</div>
+    <div class="items" data-build="rail"><span class="blob" id="blob"></span></div>
+    <button class="askbtn" data-ask><svg class="ic"><use href="#i-spark"/></svg>Ask<kbd>/</kbd></button>
+    <div class="aistat"><div class="orb"></div>AI on<br>replying to 2</div>
+  </nav>
+
+  <!-- B · Floating island -->
+  <div class="islandbar">
+    <div class="wordmark"><div class="logo">c</div>chatmo</div>
+    <nav class="island" aria-label="Main" data-build="island"></nav>
+    <div class="live">
+      <button class="askbtn" data-ask><svg class="ic"><use href="#i-spark"/></svg>Ask Chatmo<kbd>/</kbd></button>
+      <div class="cap" id="cap"><div class="orb"></div><span id="capText">AI is replying to 2 people</span></div>
+    </div>
+  </div>
+
+  <!-- C · Smart drawer -->
+  <nav class="drawer" aria-label="Main">
+    <div class="dh"><div class="logo">c</div><b>chatmo</b><button class="pin" id="pin" title="Keep the menu open">Pinned</button></div>
+    <div data-build="drawer"></div>
+    <div class="sep"></div>
+    <div data-build="drawer-bottom"></div>
+    <button class="askbtn" data-ask><svg class="ic"><use href="#i-spark"/></svg><span>Ask Chatmo anything</span><kbd>/</kbd></button>
+    <div class="ailine"><div class="orb"></div><span>AI is on · replying to 2</span></div>
+  </nav>
+
+  <main id="main">
+
+    <!-- ═════ TODAY ═════ -->
+    <section class="page on" data-page="today">
+      <div class="ph">
+        <div>
+          <h1>শুভ সন্ধ্যা, রুমানা</h1>
+          <p class="sub">Your AI answered 41 chats since 9am. 3 people are waiting for you.</p>
+        </div>
+        <div class="aipill"><div class="orb"></div>AI is replying to 2 people right now</div>
+      </div>
+      <div class="tgrid">
+        <div class="panel streamp">
+          <h3>Your day, chat by chat <i class="tip" data-tip="Each dot is one chat. Mint dots: the AI finished it alone. Violet dots: you stepped in. Bigger dot = longer chat.">i</i></h3>
+          <div class="stream" id="stream">
+            <div class="lane ai"><label>AI handled · 41</label><svg class="flow" preserveAspectRatio="none" viewBox="0 0 100 30"><path d="M0 18 C 15 6, 30 28, 50 16 S 85 6, 100 18" stroke="var(--ai)" vector-effect="non-scaling-stroke"/></svg></div>
+            <div class="lane you"><label>You handled · 6</label><svg class="flow" preserveAspectRatio="none" viewBox="0 0 100 30"><path d="M0 16 C 20 26, 35 6, 55 18 S 85 26, 100 14" stroke="var(--you)" vector-effect="non-scaling-stroke"/></svg></div>
+            <div class="now"><span>now</span></div>
+          </div>
+          <div class="hours"><span>9am</span><span>12pm</span><span>3pm</span><span>6pm</span><span>8pm</span></div>
+        </div>
+
+        <div class="stats">
+          <div class="panel stat hero"><b>86%</b><span>of chats the AI finished with no help</span></div>
+          <div class="panel stat"><b>12</b><span>new hot leads today</span></div>
+          <div class="panel stat"><b>7</b><span>messages before an order, on average</span></div>
+        </div>
+
+        <div class="side">
+          <div class="panel">
+            <h3>Waiting for you <span class="count">3</span> <i class="tip" data-tip="The AI stops and hands a chat to you when someone complains, asks for a discount, or asks something it doesn't know.">i</i></h3>
+            <div class="who"><div class="av a1">TR</div><div class="t"><b>Tasnim Rahman</b><small>Wrong size, wants an exchange · 26 min</small></div><span class="tag cx">Complaint</span><button class="btn pri" data-go="inbox">Reply</button></div>
+            <div class="who"><div class="av a2">SH</div><div class="t"><b>Sabbir Hossain</b><small>Wants 2 panjabis for less · 14 min</small></div><button class="btn" data-go="inbox">Decide</button></div>
+            <div class="who"><div class="av a3">NJ</div><div class="t"><b>Nusrat Jahan</b><small>Asked for a call at 8pm</small></div><span class="tag hot">Hot lead</span><button class="btn" data-go="customers">Call</button></div>
+          </div>
+          <div class="panel noticed">
+            <h3><svg class="ic spark"><use href="#i-spark"/></svg>What the AI noticed today</h3>
+            <ul>
+              <li><span class="spark">✦</span><span>9 people asked about the <b>Teal Saree</b>. It is today's favourite.</span></li>
+              <li><span class="spark">✦</span><span><b>Rafiq Ahmed</b> became a VIP: 4th order, ৳9,800 in total.</span></li>
+              <li><span class="spark">✦</span><span>5 questions the AI couldn't answer. <a data-go="teach">Teach it once</a></span></li>
+              <li><span class="spark">✦</span><span>34 people reacted to your kurti post but never messaged. 💡 <a data-go="posts">See them</a></span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════ INBOX ═════ -->
+    <section class="page" data-page="inbox">
+      <div class="inbox">
+        <div class="panel ilist">
+          <div class="chips"><button class="chip on">All <b>47</b></button><button class="chip">Needs you <b>3</b></button><button class="chip">Hot</button></div>
+          <div class="row on"><div class="av a3">NJ</div><div class="t"><b>Nusrat Jahan<time>now</time></b><small>COD is fine 👍</small><div class="meta"><span class="tag hot">Hot lead</span><span class="tag ai">AI</span></div></div></div>
+          <div class="row"><div class="av a1">TR</div><div class="t"><b>Tasnim Rahman<time>26m</time></b><small>The size is wrong, I want to exchange</small><div class="meta"><span class="tag cx">Needs you</span></div></div></div>
+          <div class="row"><div class="av a2">SH</div><div class="t"><b>Sabbir Hossain<time>14m</time></b><small>2 ta nile koto kombe?</small><div class="meta"><span class="tag cx">Needs you</span></div></div></div>
+          <div class="row"><div class="av a5">RA</div><div class="t"><b>Rafiq Ahmed<time>1h</time></b><small>Thanks, got the parcel!</small><div class="meta"><span class="tag vip">VIP</span><span class="tag ai">AI</span></div></div></div>
+          <div class="row"><div class="av a4">TI</div><div class="t"><b>Tania Islam<time>2h</time></b><small>Teal saree ta ki ache?</small><div class="meta"><span class="tag vip">VIP</span><span class="tag ai">AI</span></div></div></div>
+          <div class="row"><div class="av a6">MK</div><div class="t"><b>Mitu Khan<time>3h</time></b><small>Price koto?</small><div class="meta"><span class="tag cold">Cold lead</span><span class="tag ai">AI</span></div></div></div>
+        </div>
+
+        <div class="panel chat">
+          <div class="top">
+            <div class="av a3">NJ</div>
+            <div class="nm"><b>Nusrat Jahan</b><small>Messenger · came from your Blue Kurti post</small></div>
+            <div class="mode" id="mode"><span id="modeText">The AI is handling this chat</span><button class="btn" id="takeover">Take over</button></div>
+          </div>
+          <div class="msgs">
+            <div class="b c">Hi, is the blue kurti from your last post available in size M?</div>
+            <div class="by">AI</div>
+            <div class="b ai">Hi Nusrat! Yes, the Blue Block-Print Kurti is in stock in M. Price ৳1,450. Shall I keep one for you?</div>
+            <div class="note">✨ AI saved to her profile: <b>size M</b></div>
+            <div class="b c">Yes please. Delivery to Mirpur 10? I need it before Friday.</div>
+            <div class="note">🔥 AI tagged her <b>Hot lead</b>: agreed to buy and has a deadline</div>
+            <div class="by">AI</div>
+            <div class="b ai">Done ✅ Inside Dhaka delivery is ৳60, 1–2 days, so it arrives before Friday. Is cash on delivery OK?</div>
+            <div class="b c">COD is fine 👍</div>
+            <div class="note">✨ AI saved: <b>Mirpur 10</b>, <b>pays cash on delivery</b></div>
+          </div>
+          <div class="compose">
+            <div class="sug">AI suggests next: <button class="chip">Send order summary</button><button class="chip">Ask for phone number</button></div>
+            <div class="box"><span id="boxText">The AI is replying. Start typing to take over.</span><button class="btn pri">Send</button></div>
+          </div>
+        </div>
+
+        <div class="panel prof">
+          <div class="hd"><div class="av a3">NJ</div><b>Nusrat Jahan</b><div style="margin-top:6px"><span class="tag hot">🔥 Hot lead</span></div></div>
+          <div class="why"><b>Why hot lead?</b> She asked about stock, agreed to buy, and needs it before Friday. <button class="linkb">Not right?</button></div>
+          <div class="lbl2">What the AI knows <i class="tip" data-tip="The AI learns these from chats. Green ones are new from today. You can edit any of them.">i</i></div>
+          <div class="facts">
+            <div class="fact new"><span>Size</span><span>M ✨</span></div>
+            <div class="fact new"><span>Area</span><span>Mirpur 10 ✨</span></div>
+            <div class="fact new"><span>Pays by</span><span>Cash on delivery ✨</span></div>
+            <div class="fact"><span>Likes</span><span>Kurtis, blue</span></div>
+            <div class="fact"><span>Orders</span><span>2 · ৳3,200</span></div>
+            <div class="fact"><span>Customer since</span><span>Mar 2026</span></div>
+          </div>
+          <div style="margin-top:12px;text-align:center"><button class="linkb" data-go="customers">Open full profile</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════ CUSTOMERS ═════ -->
+    <section class="page" data-page="customers">
+      <div class="ph"><div><h1>Customers</h1><p class="sub">Everyone who messaged your page. The AI sorts them and remembers what they like.</p></div><button class="btn">Export list</button></div>
+      <div class="cgrid">
+        <div class="panel seglist">
+          <div class="s on">Everyone <em>1,284</em></div>
+          <div class="s"><span><span class="tag vip">VIP</span></span><em>38</em></div>
+          <div class="s"><span><span class="tag hot">Hot lead</span></span><em>12</em></div>
+          <div class="s"><span><span class="tag cold">Cold lead</span></span><em>210</em></div>
+          <div class="s">Need a follow-up <em>9</em></div>
+          <div class="s">Ordered this month <em>74</em></div>
+          <p class="muted" style="font-size:12.5px;margin:10px 12px 4px">The AI adds tags by itself. You can change any tag.</p>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="chead">
+              <div class="av a3">NJ</div>
+              <div class="t"><h2>Nusrat Jahan</h2><div class="chips" style="margin-top:6px"><span class="tag hot">🔥 Hot lead</span><span class="tag ai">Profile built by AI</span></div></div>
+              <button class="btn">Message</button><button class="btn pri">Call at 8pm</button>
+            </div>
+            <div class="nums">
+              <div><b>2</b><span>orders · ৳3,200</span></div>
+              <div><b>7</b><span>messages before her first order</span></div>
+              <div><b>1.8</b><span>days from first chat to order</span></div>
+              <div><b>23</b><span>chats in total</span></div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:14px">
+            <h3>Her journey <i class="tip" data-tip="Every step this person took with your shop, from first reaction to order. Dashed steps come from posts (Mahadi's idea).">i</i></h3>
+            <div class="journey">
+              <div class="step ideaS"><i>❤</i><b>Reacted</b><small>Blue kurti post · 2 Mar</small></div>
+              <div class="step ideaS"><i>💬</i><b>Commented</b><small>"price?" · 2 Mar</small></div>
+              <div class="step"><i>✉</i><b>Messaged</b><small>3 Mar</small></div>
+              <div class="step"><i>🛍</i><b>1st order</b><small>৳1,750 · 5 Mar</small></div>
+              <div class="step"><i>🛍</i><b>2nd order</b><small>৳1,450 · Aug</small></div>
+              <div class="step nowS"><i>✦</i><b>Today</b><small>Wants a kurti by Friday</small></div>
+            </div>
+          </div>
+          <div class="two">
+            <div class="panel">
+              <h3>What the AI remembers</h3>
+              <div class="facts">
+                <div class="fact new"><span>Size</span><span>M ✨</span></div>
+                <div class="fact new"><span>Area</span><span>Mirpur 10 ✨</span></div>
+                <div class="fact"><span>Likes</span><span>Blue, block print</span></div>
+                <div class="fact"><span>Event</span><span>Wedding on Friday</span></div>
+                <div class="fact"><span>Best time</span><span>After 8pm</span></div>
+              </div>
+            </div>
+            <div class="panel">
+              <h3>AI suggests</h3>
+              <div class="who"><div class="t"><b>Show her the new block-print dupatta</b><small>It matches the kurti she is buying.</small></div><button class="btn ai">Send</button></div>
+              <div class="who"><div class="t"><b>Ask for a review after delivery</b><small>She was happy with her last 2 orders.</small></div><button class="btn">Remind me</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════ POSTS 💡 ═════ -->
+    <section class="page" data-page="posts">
+      <div class="ph"><div><h1>Posts</h1><p class="sub">See who reacts and comments on your posts, and turn them into customers.</p></div><div class="chips"><button class="chip on">Last 7 days</button><button class="chip">30 days</button></div></div>
+      <div class="ideabar">💡 <span><b>Idea from Mahadi.</b> Not in the first brief. Comments and reactions are tracked with the same customer profile as Messenger.</span></div>
+      <div class="pgrid">
+        <div class="panel">
+          <div class="post">
+            <div class="pimg" role="img" aria-label="Post photo: Blue Block-Print Kurti"></div>
+            <div>
+              <h3>Blue Block-Print Kurti <span class="muted" style="font-weight:400;font-size:12.5px">posted 2 days ago</span></h3>
+              <div class="pfun">
+                <div class="bar"><span>Reacted</span><span class="tr"><i style="width:100%"></i></span><b>312</b></div>
+                <div class="bar"><span>Commented</span><span class="tr"><i style="width:38%"></i></span><b>58</b></div>
+                <div class="bar"><span>Messaged</span><span class="tr"><i style="width:14%"></i></span><b>21</b></div>
+                <div class="bar"><span>Ordered</span><span class="tr"><i style="width:5%"></i></span><b>6</b></div>
+              </div>
+              <p class="muted" style="font-size:13px;margin:12px 0 0">The AI answered 52 of 58 comments.</p>
+            </div>
+          </div>
+          <div class="why" style="display:flex;gap:12px;align-items:center;margin-top:14px"><span style="flex:1"><b>34 people reacted but never messaged.</b> The AI can send a friendly note in their comments.</span><button class="btn ai">Send reminder</button></div>
+        </div>
+        <div class="panel">
+          <h3>New comments</h3>
+          <div class="cmt"><div class="av a6">MK</div><div class="t"><b>Mitu Khan</b> <span class="muted">Price koto?</span><div class="reply">AI: ৳1,450, apu. I sent you the size chart in Messenger 💌</div></div></div>
+          <div class="cmt"><div class="av a4">TI</div><div class="t"><b>Tania Islam</b> <span class="tag vip">VIP</span> <span class="muted">Red color e ache?</span><div class="reply">AI: Red is coming next week. I will tell you first ⭐</div></div></div>
+          <div class="cmt"><div class="av a2">SH</div><div class="t"><b>Sabbir Hossain</b> <span class="muted">❤ reacted, no message yet</span><div style="margin-top:6px"><button class="btn">Follow up</button></div></div></div>
+        </div>
+        <div class="panel" style="grid-column:1 / -1">
+          <h3>Other posts this week</h3>
+          <table>
+            <tr><th>Post</th><th class="n">Reacted</th><th class="n">Comments</th><th class="n">Messaged</th><th class="n">Orders</th><th></th></tr>
+            <tr><td>Teal Saree, new arrival</td><td class="n">488</td><td class="n">91</td><td class="n">37</td><td class="n">9</td><td class="n"><span class="tag ai">Best this week</span></td></tr>
+            <tr><td>Eid panjabi collection</td><td class="n">205</td><td class="n">33</td><td class="n">12</td><td class="n">3</td><td class="n"></td></tr>
+            <tr><td>Customer review video</td><td class="n">140</td><td class="n">12</td><td class="n">2</td><td class="n">0</td><td class="n"><span class="tag cold">Low sales</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════ REPORTS ═════ -->
+    <section class="page" data-page="reports">
+      <div class="ph"><div><h1>Reports</h1><p class="sub">Plain answers about your chats and sales. Tap any number to see the chats behind it.</p></div><div class="chips"><button class="chip">7 days</button><button class="chip on">30 days</button><button class="chip">This year</button></div></div>
+      <div class="answers">
+        <div class="panel ans hero"><b>7</b><p>messages, on average, before a customer orders.</p><small>Down from 9 last month. Faster answers help.</small></div>
+        <div class="panel ans"><b>1.8 days</b><p>from the first message to the order.</p><small>Hot leads order in 0.6 days.</small></div>
+        <div class="panel ans"><b>18%</b><p>of chats become an order.</p><small>74 orders from 412 chats.</small></div>
+      </div>
+      <div class="two">
+        <div class="panel">
+          <h3>From post to order <i class="tip" data-tip="How many people moved to the next step. The biggest drop is where to improve.">i</i></h3>
+          <div class="funnel">
+            <div class="fl"><span>Reacted or commented 💡</span><span class="tr"><i style="width:100%"></i></span><b>1,240</b></div>
+            <div class="fl"><span>Messaged</span><span class="tr"><i style="width:33%"></i></span><b>412</b></div>
+            <div class="fl"><span>Hot lead</span><span class="tr"><i style="width:8%"></i></span><b>96</b></div>
+            <div class="fl"><span>Ordered</span><span class="tr"><i style="width:6%"></i></span><b>74</b></div>
+          </div>
+          <p class="muted" style="font-size:13px;margin:14px 0 0">The AI finished 86% of chats alone. You stepped in 58 times.</p>
+        </div>
+        <div class="panel">
+          <h3>Top customers this month</h3>
+          <table>
+            <tr><th>Customer</th><th class="n">Orders</th><th class="n">Spent</th><th class="n">Msgs / order</th></tr>
+            <tr><td>Rafiq Ahmed <span class="tag vip">VIP</span></td><td class="n">4</td><td class="n">৳9,800</td><td class="n">3</td></tr>
+            <tr><td>Tania Islam <span class="tag vip">VIP</span></td><td class="n">3</td><td class="n">৳7,250</td><td class="n">4</td></tr>
+            <tr><td>Nusrat Jahan</td><td class="n">2</td><td class="n">৳3,200</td><td class="n">7</td></tr>
+            <tr><td>Mitu Khan</td><td class="n">1</td><td class="n">৳1,450</td><td class="n">11</td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════ TEACH AI ═════ -->
+    <section class="page" data-page="teach">
+      <div class="ph"><div><h1>Teach your AI</h1><p class="sub">Answer a question once. The AI remembers it for every customer after that.</p></div></div>
+      <div class="two" style="margin-top:0">
+        <div class="panel">
+          <h3>Questions the AI couldn't answer <span class="count" style="background:var(--warn);color:#1A1000">5</span></h3>
+          <div class="qcard"><div class="q">How long is delivery to Chittagong?<span>asked 5 times</span></div><div class="field"><input placeholder="Type the answer, e.g. 3–4 days, ৳120"><button class="btn pri">Teach</button></div></div>
+          <div class="qcard"><div class="q">Do you have panjabi in XXL?<span>asked 3 times</span></div><div class="field"><input placeholder="Type the answer"><button class="btn pri">Teach</button></div></div>
+          <div class="qcard"><div class="q">Can I pay with bKash?<span>asked 2 times</span></div><div class="field"><input value="Yes. bKash number is sent after the order is confirmed."><button class="btn pri">Teach</button></div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="panel">
+            <h3>What your AI already knows</h3>
+            <div class="kgrid">
+              <div class="k"><b>Products</b><span>124 items, synced from your page</span></div>
+              <div class="k"><b>Delivery & payment</b><span>Dhaka ৳60 · outside ৳120 · COD</span></div>
+              <div class="k"><b>Returns</b><span>Exchange within 3 days</span></div>
+              <div class="k"><b>Shop rules</b><span>Fixed price. Complaints go to you.</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>How your AI talks</h3>
+            <div class="slider"><i></i><em></em></div>
+            <div class="ends"><span>Friendly, like a sister</span><span>Formal, like a shop</span></div>
+            <div class="chips" style="margin-top:14px"><span class="muted" style="font-size:13px;margin-right:4px">Language:</span><button class="chip on">Match the customer</button><button class="chip">Bangla</button><button class="chip">English</button></div>
+            <div class="field" style="margin-top:14px"><input placeholder="Try it: ask your AI a question as a customer"><button class="btn ai">Test</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════ SETTINGS ═════ -->
+    <section class="page" data-page="settings">
+      <div class="ph"><div><h1>Settings</h1><p class="sub">Your page, when the AI works, and who helps you.</p></div></div>
+      <div class="sgrid">
+        <div class="panel">
+          <h3>Facebook page</h3>
+          <div class="fbcard" style="margin-top:12px"><div class="fb">f</div><div style="flex:1"><b>Rongdhonu Fashion</b><br><small class="muted">Connected · Messenger on · Comments on 💡</small></div><span class="tag ai">✓ Working</span></div>
+          <div class="set" style="margin-top:6px"><div class="t"><b>AI replies to messages</b><small>Turn off anytime. Chats wait for you.</small></div><button class="tog on" aria-pressed="true" aria-label="AI replies to messages"></button></div>
+          <div class="set"><div class="t"><b>AI replies to comments 💡</b><small>Short public reply, details in Messenger.</small></div><button class="tog on" aria-pressed="true" aria-label="AI replies to comments"></button></div>
+          <div class="set"><div class="t"><b>When the AI works</b><small>Outside these hours it says you will reply soon.</small></div><span class="select">All day ▾</span></div>
+        </div>
+        <div class="panel">
+          <h3>When should the AI call you? <i class="tip" data-tip="In these cases the AI stops, tells the customer you will reply, and puts the chat in 'Waiting for you'.">i</i></h3>
+          <div class="set"><div class="t"><b>Complaints</b><small>Wrong item, late delivery, angry words</small></div><button class="tog on" aria-pressed="true" aria-label="Complaints"></button></div>
+          <div class="set"><div class="t"><b>Discount requests</b><small>Your rule: fixed price</small></div><button class="tog on" aria-pressed="true" aria-label="Discount requests"></button></div>
+          <div class="set"><div class="t"><b>Big orders</b><small>Over ৳5,000</small></div><button class="tog" aria-pressed="false" aria-label="Big orders"></button></div>
+          <div class="set"><div class="t"><b>Give the chat back to the AI</b><small>After you stay quiet for this long</small></div><span class="select">30 min ▾</span></div>
+          <div class="set"><div class="t"><b>Team</b><small>Rumana (owner) · Jamil (helper)</small></div><button class="btn">Invite</button></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+</div>
+
+<!-- Ask Chatmo -->
+<div class="pal" id="pal" role="dialog" aria-label="Ask Chatmo">
+  <div class="palbox">
+    <div class="palin"><div class="orb"></div><input id="palInput" placeholder="Ask anything, or jump to a page… e.g. “hot leads”, “Nusrat”"></div>
+    <div class="palres" id="palRes"></div>
+    <div class="palfoot">Type in Bangla or English · Enter to open · Esc to close</div>
+  </div>
+</div>
+<script>
+(function(){
+  var NAV = [
+    { id:'today',     label:'Today',     icon:'i-home',  help:'Your day at a glance' },
+    { id:'inbox',     label:'Inbox',     icon:'i-inbox', help:'All chats. The AI answers first', badge:3 },
+    { id:'customers', label:'Customers', icon:'i-users', help:'People, tags and what the AI learned' },
+    { id:'posts',     label:'Posts',     icon:'i-posts', help:'Comments and reactions', idea:true },
+    { id:'reports',   label:'Reports',   icon:'i-chart', help:'Plain answers about sales' },
+    { id:'teach',     label:'Teach AI',  icon:'i-spark', help:'Answer what it didn\'t know', badge:5, amber:true },
+    { id:'settings',  label:'Settings',  icon:'i-gear',  help:'Page, AI hours, team', bottom:true }
+  ];
+  var NOTES = {
+    rail:   '<b>A · Liquid rail.</b> Icon and name always visible on the left. The glowing marker flows to the page you open. Hover any item for a one-line help. Easiest to learn; close to the F you picked.',
+    island: '<b>B · Floating island.</b> One glass capsule at the top. Only the open page shows its name, so the screen stays clean and wide. On the right, a live capsule shows what the AI is doing, and turns red when someone needs you.',
+    drawer: '<b>C · Smart drawer.</b> Each item has a name and a short line that says what it is for. Pin it open while you learn. Unpin it later and it folds into icons, then opens when you hover.'
+  };
+  var app = document.getElementById('app');
+
+  function item(n, kind){
+    var a = document.createElement('a');
+    a.className = 'navi'; a.dataset.go = n.id; a.tabIndex = 0;
+    var badge = n.badge ? '<span class="badge' + (n.amber ? ' am' : '') + '">' + n.badge + '</span>' : '';
+    var label = n.label + (n.idea ? ' <span class="idea">💡</span>' : '');
+    if (kind === 'drawer') {
+      a.innerHTML = '<svg class="ic"><use href="#' + n.icon + '"/></svg><span class="t"><b>' + label + '</b><small>' + n.help + '</small></span>' + badge;
+    } else {
+      a.innerHTML = '<svg class="ic"><use href="#' + n.icon + '"/></svg><span class="lbl">' + label + '</span>' + badge;
+      a.dataset.tip = n.help;
+    }
+    return a;
+  }
+  document.querySelectorAll('[data-build]').forEach(function(box){
+    var kind = box.dataset.build.replace('-bottom', ''), bottom = /-bottom$/.test(box.dataset.build);
+    NAV.forEach(function(n){
+      if (kind === 'island' || kind === 'rail' || !!n.bottom === bottom) { var el = item(n, kind); if (n.bottom && kind === 'rail') el.style.marginTop = 'auto'; box.appendChild(el); }
+    });
+  });
+
+  var blob = document.getElementById('blob');
+  function moveBlob(){
+    var on = document.querySelector('.rail .navi.on');
+    if (!on || app.dataset.nav !== 'rail') return;
+    var to = 'translateY(' + on.offsetTop + 'px)';
+    blob.style.setProperty('--to', to);
+    blob.style.transform = to;
+    blob.classList.remove('squish'); void blob.offsetWidth; blob.classList.add('squish');
+  }
+
+  function go(id){
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.toggle('on', p.dataset.page === id); });
+    document.querySelectorAll('.navi').forEach(function(a){ a.classList.toggle('on', a.dataset.go === id); });
+    document.getElementById('main').scrollTop = 0;
+    moveBlob();
+    if (id === 'today') fillStream();
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('[data-go]');
+    if (t) { e.preventDefault(); go(t.dataset.go); closePal(); }
+  });
+  document.addEventListener('keydown', function(e){
+    var t = e.target.closest && e.target.closest('.navi');
+    if (t && e.key === 'Enter') go(t.dataset.go);
+  });
+
+  // menu style + colours (review controls)
+  function setNav(kind){
+    app.dataset.nav = kind;
+    document.querySelectorAll('#navSeg button').forEach(function(b){ b.classList.toggle('on', b.dataset.nav === kind); });
+    document.getElementById('navNote').innerHTML = NOTES[kind];
+    requestAnimationFrame(moveBlob);
+  }
+  document.querySelectorAll('#navSeg button').forEach(function(b){ b.onclick = function(){ setNav(b.dataset.nav); }; });
+  document.querySelectorAll('#themeSeg button').forEach(function(b){
+    b.onclick = function(){
+      document.documentElement.dataset.theme = b.dataset.theme;
+      document.querySelectorAll('#themeSeg button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    };
+  });
+  var pin = document.getElementById('pin');
+  pin.onclick = function(){ var p = app.classList.toggle('pinned'); pin.textContent = p ? 'Pinned' : 'Pin'; };
+
+  // day stream: one load moment
+  var filled = false;
+  function fillStream(){
+    if (filled) return; filled = true;
+    function add(sel, n, d0){
+      var lane = document.querySelector(sel);
+      for (var i = 0; i < n; i++){
+        var b = document.createElement('i'); b.className = 'dot';
+        var s = 6 + Math.random() * 12; b.style.width = b.style.height = s + 'px';
+        b.style.left = (2 + (i / n) * 90 + Math.random() * 2.5) + '%';
+        b.style.bottom = (8 + Math.random() * 16) + 'px';
+        b.style.animationDelay = (d0 + i * 0.045) + 's';
+        lane.appendChild(b);
+      }
+    }
+    add('.lane.ai', 41, 0.2); add('.lane.you', 6, 1.1);
+  }
+
+  // island: live capsule morphs when someone needs you
+  var cap = document.getElementById('cap'), capText = document.getElementById('capText'), alertOn = false;
+  setInterval(function(){
+    alertOn = !alertOn;
+    cap.classList.toggle('alert', alertOn);
+    capText.innerHTML = alertOn ? 'Tasnim needs you · wrong size <button class="act" data-go="inbox">Reply</button>' : 'AI is replying to 2 people';
+  }, 5000);
+
+  // inbox: take over / back to AI
+  var tk = document.getElementById('takeover'), mode = document.getElementById('mode');
+  tk.onclick = function(){
+    var you = mode.classList.toggle('you');
+    document.getElementById('modeText').textContent = you ? 'You are handling this chat' : 'The AI is handling this chat';
+    tk.textContent = you ? 'Back to AI' : 'Take over';
+    document.getElementById('boxText').textContent = you ? 'Type your reply… The AI comes back after 30 min of silence.' : 'The AI is replying. Start typing to take over.';
+  };
+  document.querySelectorAll('.tog').forEach(function(t){
+    t.onclick = function(){ var on = t.classList.toggle('on'); t.setAttribute('aria-pressed', on); };
+  });
+
+  // Ask Chatmo palette
+  var ACTIONS = [
+    ['Jump to', 'Show hot leads', 'customers', '12 people'],
+    ['Jump to', 'Open Nusrat Jahan', 'customers', 'Hot lead'],
+    ['Jump to', 'Chats waiting for me', 'inbox', '3 waiting'],
+    ['Jump to', 'Who reacted but never messaged', 'posts', '34 people 💡'],
+    ['Ask', 'How many orders this week?', 'reports', '17 orders'],
+    ['Ask', 'Which product do people ask about most?', 'reports', 'Teal Saree'],
+    ['Do', 'Teach the AI a new answer', 'teach', ''],
+    ['Do', 'Turn the AI off for 1 hour', 'settings', '']
+  ];
+  var pal = document.getElementById('pal'), inp = document.getElementById('palInput'), res = document.getElementById('palRes');
+  function render(q){
+    q = (q || '').toLowerCase(); var html = '', grp = '';
+    ACTIONS.forEach(function(a){
+      if (q && a[1].toLowerCase().indexOf(q) < 0 && a[2].indexOf(q) < 0) return;
+      if (a[0] !== grp) { grp = a[0]; html += '<div class="grp">' + grp + '</div>'; }
+      html += '<a data-go="' + a[2] + '"><span class="spark">✦</span>' + a[1] + '<small>' + a[3] + '</small></a>';
+    });
+    res.innerHTML = html || '<div class="grp">No match. Press Enter and the AI will search your chats.</div>';
+    var f = res.querySelector('a'); if (f) f.classList.add('sel');
+  }
+  function openPal(){ pal.classList.add('open'); inp.value = ''; render(''); setTimeout(function(){ inp.focus(); }, 30); }
+  function closePal(){ pal.classList.remove('open'); }
+  document.querySelectorAll('[data-ask]').forEach(function(b){ b.onclick = openPal; });
+  inp.oninput = function(){ render(inp.value); };
+  inp.onkeydown = function(e){ if (e.key === 'Enter') { var s = res.querySelector('a.sel'); if (s) go(s.dataset.go); closePal(); } };
+  pal.onclick = function(e){ if (e.target === pal) closePal(); };
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') closePal();
+    var typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+    if (!typing && (e.key === '/' || (e.key === 'k' && (e.metaKey || e.ctrlKey)))) { e.preventDefault(); openPal(); }
+  });
+
+  setNav('rail');
+  go('today');
+})();
+</script>
+<script>function toggleSelect(el){el.classList.toggle('selected')}</script><script src="pages-nav.js"></script>
+</body>
+</html>

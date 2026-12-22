@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Superpowers Brainstorming</title>
+  <style>
+    /*
+     * BRAINSTORM COMPANION FRAME TEMPLATE
+     *
+     * This template provides a consistent frame with:
+     * - OS-aware light/dark theming
+     * - Header branding and connection status
+     * - Scrollable main content area
+     * - CSS helpers for common UI patterns
+     *
+     * Content is injected via placeholder comment in #frame-content.
+     */
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+
+    /* ===== THEME VARIABLES ===== */
+    :root {
+      --bg-primary: #f5f5f7;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #e5e5e7;
+      --border: #d1d1d6;
+      --text-primary: #1d1d1f;
+      --text-secondary: #86868b;
+      --text-tertiary: #aeaeb2;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --success: #34c759;
+      --warning: #ff9f0a;
+      --error: #ff3b30;
+      --selected-bg: #e8f4fd;
+      --selected-border: #0071e3;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1d1d1f;
+        --bg-secondary: #2d2d2f;
+        --bg-tertiary: #3d3d3f;
+        --border: #424245;
+        --text-primary: #f5f5f7;
+        --text-secondary: #86868b;
+        --text-tertiary: #636366;
+        --accent: #0a84ff;
+        --accent-hover: #409cff;
+        --selected-bg: rgba(10, 132, 255, 0.15);
+        --selected-border: #0a84ff;
+      }
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* ===== FRAME STRUCTURE ===== */
+    .brand { display: flex; align-items: center; min-width: 0; overflow: hidden; color: var(--text-secondary); line-height: 1; }
+    .brand a { color: inherit; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; min-width: 0; max-width: 100%; line-height: 1; }
+    .brand-copy { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1; transform: translateY(-1px); }
+    .brand-logo { display: block; height: 1em; width: auto; max-width: 180px; flex-shrink: 0; filter: invert(1); }
+    @media (prefers-color-scheme: dark) {
+      .brand-logo { filter: none; }
+    }
+    .status { font-size: 0.7rem; color: var(--status-color, var(--success)); display: flex; align-items: center; gap: 0.4rem; justify-self: end; white-space: nowrap; line-height: 1; }
+    .status::before { content: ''; width: 6px; height: 6px; background: var(--status-color, var(--success)); border-radius: 50%; }
+
+    .main { flex: 1; overflow-y: auto; }
+    #frame-content { padding: 2rem; min-height: 100%; }
+
+    .header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 0.5rem 1.5rem;
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 1rem;
+      min-height: 42px;
+    }
+    .header .brand { justify-self: start; width: 100%; font-size: 0.75rem; line-height: 1; }
+    .header .status { grid-column: 2; line-height: 1; }
+    .header span {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+    .header .selected-text {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; }
+    h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .subtitle { color: var(--text-secondary); margin-bottom: 1.5rem; }
+    .section { margin-bottom: 2rem; }
+    .label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+
+    /* ===== OPTIONS (for A/B/C choices) ===== */
+    .options { display: flex; flex-direction: column; gap: 0.75rem; }
+    .option {
+      background: var(--bg-secondary);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .option:hover { border-color: var(--accent); }
+    .option.selected { background: var(--selected-bg); border-color: var(--selected-border); }
+    .option .letter {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      width: 1.75rem; height: 1.75rem;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .option.selected .letter { background: var(--accent); color: white; }
+    .option .content { flex: 1; }
+    .option .content h3 { font-size: 0.95rem; margin-bottom: 0.15rem; }
+    .option .content p { color: var(--text-secondary); font-size: 0.85rem; margin: 0; }
+
+    /* ===== CARDS (for showing designs/mockups) ===== */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .card.selected { border-color: var(--selected-border); border-width: 2px; }
+    .card-image { background: var(--bg-tertiary); aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center; }
+    .card-body { padding: 1rem; }
+    .card-body h3 { margin-bottom: 0.25rem; }
+    .card-body p { color: var(--text-secondary); font-size: 0.85rem; }
+
+    /* ===== MOCKUP CONTAINER ===== */
+    .mockup {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .mockup-header {
+      background: var(--bg-tertiary);
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+    .mockup-body { padding: 1.5rem; }
+
+    /* ===== SPLIT VIEW (side-by-side comparison) ===== */
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 700px) { .split { grid-template-columns: 1fr; } }
+
+    /* ===== PROS/CONS ===== */
+    .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .pros, .cons { background: var(--bg-secondary); border-radius: 8px; padding: 1rem; }
+    .pros h4 { color: var(--success); font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .cons h4 { color: var(--error); font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .pros ul, .cons ul { margin-left: 1.25rem; font-size: 0.85rem; color: var(--text-secondary); }
+    .pros li, .cons li { margin-bottom: 0.25rem; }
+
+    /* ===== PLACEHOLDER (for mockup areas) ===== */
+    .placeholder {
+      background: var(--bg-tertiary);
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 2rem;
+      text-align: center;
+      color: var(--text-tertiary);
+    }
+
+    /* ===== INLINE MOCKUP ELEMENTS ===== */
+    .mock-nav { background: var(--accent); color: white; padding: 0.75rem 1rem; display: flex; gap: 1.5rem; font-size: 0.9rem; }
+    .mock-sidebar { background: var(--bg-tertiary); padding: 1rem; min-width: 180px; }
+    .mock-content { padding: 1.5rem; flex: 1; }
+    .mock-button { background: var(--accent); color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.85rem; }
+    .mock-input { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <!-- BRANDING -->
+    <details data-pages-nav></details>
+    <div class="status">Connecting…</div>
+  </div>
+
+  <div class="main">
+    <div id="frame-content">
+      <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  .cx { --ink:#1B2430; --muted:#667085; --line:#E4E7EC; --bg:#F5F7FA; --paper:#FFFFFF; --teal:#0E6B68; --teal-soft:#E3F1F0; --mari:#F2A93B; --mari-soft:#FFF4E0; --rose:#C8414B; --rose-soft:#FCE9EA; --sky:#2F6FDE;
+        font-family:"Hind Siliguri", system-ui, sans-serif; color:var(--ink); text-align:left; font-size:14px; line-height:1.5;
+        background:#FFFFFF; padding:24px 26px 30px; border-radius:16px; }
+  .cx h2 { color:var(--ink); font-size:26px; margin:0 0 6px; }
+  .cx * { box-sizing:border-box; }
+  .cx h3 { font-size:20px; font-weight:700; margin:34px 0 6px; letter-spacing:-.01em; }
+  .cx .lead { font-size:17px; max-width:70ch; margin:0 0 6px; }
+  .cx .sub { color:var(--muted); max-width:72ch; margin:0 0 14px; }
+  .cx .principles { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px 22px; margin:10px 0; }
+  .cx .pr b { display:block; font-size:15px; }
+  .cx .pr span { color:var(--muted); font-size:13px; }
+  .cx .pr { border-left:3px solid var(--teal); padding:2px 0 2px 10px; }
+  .cx .pr.ai { border-left-color:var(--mari); }
+
+  /* app shell */
+  .cx .app { background:var(--bg); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:flex; min-height:420px; }
+  .cx .nav { width:170px; background:var(--ink); color:#C9D1DC; padding:14px 10px; flex-shrink:0; }
+  .cx .brand { color:#fff; font-weight:700; font-size:17px; padding:0 6px 14px; }
+  .cx .brand i { font-style:normal; color:var(--mari); }
+  .cx .ni { display:flex; justify-content:space-between; padding:7px 8px; border-radius:7px; font-size:13.5px; margin-bottom:2px; }
+  .cx .ni.on { background:rgba(255,255,255,.1); color:#fff; }
+  .cx .ni em { font-style:normal; background:var(--mari); color:var(--ink); font-size:11px; font-weight:700; padding:0 6px; border-radius:9px; }
+  .cx .ni small { color:#8C97A6; font-size:11px; }
+  .cx .main { flex:1; padding:16px 18px; min-width:0; }
+  .cx .hello { font-size:19px; font-weight:700; margin:0; }
+  .cx .hint { color:var(--muted); font-size:12.5px; }
+  .cx .tip { display:inline-flex; width:15px; height:15px; border-radius:50%; border:1px solid #98A2B3; color:#667085; font-size:10px; align-items:center; justify-content:center; margin-left:4px; vertical-align:1px; }
+
+  .cx .need { background:var(--paper); border:1px solid var(--line); border-radius:10px; margin-top:12px; }
+  .cx .need .h { padding:9px 12px; border-bottom:1px solid var(--line); font-weight:600; display:flex; justify-content:space-between; }
+  .cx .row { display:flex; gap:10px; align-items:center; padding:9px 12px; border-bottom:1px solid #F0F2F5; }
+  .cx .row:last-child { border-bottom:none; }
+  .cx .av { width:30px; height:30px; border-radius:50%; background:#DCE3EC; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; flex-shrink:0; }
+  .cx .row .t { flex:1; min-width:0; }
+  .cx .row .t b { font-size:13.5px; }
+  .cx .row .t div { color:var(--muted); font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cx .btn { border:1px solid var(--line); background:#fff; border-radius:7px; padding:4px 10px; font-size:12.5px; font-weight:600; white-space:nowrap; }
+  .cx .btn.pri { background:var(--teal); color:#fff; border-color:var(--teal); }
+  .cx .tag { display:inline-block; font-size:11.5px; font-weight:600; padding:1px 8px; border-radius:20px; margin-right:4px; }
+  .cx .hot { background:var(--rose-soft); color:var(--rose); }
+  .cx .vip { background:#EEE8FB; color:#5B3CC4; }
+  .cx .warm { background:var(--mari-soft); color:#9A5B00; }
+  .cx .cold { background:#E8EEF7; color:#3E5C86; }
+
+  .cx .kpis { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .cx .kpi { flex:1; min-width:120px; background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .cx .kpi b { font-size:22px; display:block; line-height:1.2; }
+  .cx .kpi span { font-size:12px; color:var(--muted); }
+
+  /* AI noticed — the signature element */
+  .cx .noticed { background:var(--mari-soft); border:1px solid #F6D69A; border-radius:10px; padding:9px 12px; margin-top:12px; }
+  .cx .noticed .h { font-weight:700; font-size:13.5px; color:#7A4A00; }
+  .cx .noticed ul { margin:4px 0 0; padding-left:18px; font-size:13px; }
+  .cx .why { color:#8A6420; font-size:12px; }
+
+  /* inbox */
+  .cx .inbox { display:flex; gap:0; background:var(--paper); border:1px solid var(--line); border-radius:10px; overflow:hidden; min-height:330px; }
+  .cx .list { width:180px; border-right:1px solid var(--line); flex-shrink:0; }
+  .cx .tabs { display:flex; gap:12px; padding:8px 10px; border-bottom:1px solid var(--line); font-size:12.5px; color:var(--muted); }
+  .cx .tabs b { color:var(--ink); border-bottom:2px solid var(--teal); }
+  .cx .li { padding:8px 10px; border-bottom:1px solid #F0F2F5; font-size:12.5px; }
+  .cx .li.on { background:var(--teal-soft); }
+  .cx .li b { display:block; font-size:13px; }
+  .cx .chat { flex:1; display:flex; flex-direction:column; min-width:0; background:#FAFBFC; }
+  .cx .ch { padding:8px 12px; border-bottom:1px solid var(--line); background:#fff; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .cx .ch .st { font-size:12px; color:var(--teal); }
+  .cx .msgs { padding:10px 12px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .cx .m { max-width:80%; padding:6px 10px; border-radius:12px; font-size:13px; }
+  .cx .m.c { background:#fff; border:1px solid var(--line); align-self:flex-start; }
+  .cx .m.ai { background:var(--teal); color:#fff; align-self:flex-end; }
+  .cx .lbl { font-size:10.5px; color:var(--muted); align-self:flex-end; }
+  .cx .note { align-self:center; background:var(--mari-soft); border:1px dashed #E9B65A; color:#7A4A00; font-size:11.5px; padding:3px 10px; border-radius:14px; }
+  .cx .prof { width:200px; border-left:1px solid var(--line); padding:10px; flex-shrink:0; font-size:12.5px; }
+  .cx .prof h5 { margin:10px 0 4px; font-size:12px; color:var(--muted); font-weight:600; }
+  .cx .kv { display:flex; justify-content:space-between; padding:2px 0; }
+  .cx .kv span:first-child { color:var(--muted); }
+  .cx .kv.new span:last-child { background:var(--mari-soft); border-radius:4px; padding:0 4px; }
+
+  /* timeline */
+  .cx .tl { position:relative; margin:8px 0 0 8px; padding-left:18px; border-left:2px solid var(--line); }
+  .cx .ev { position:relative; margin-bottom:10px; font-size:13px; }
+  .cx .ev::before { content:""; position:absolute; left:-25px; top:5px; width:10px; height:10px; border-radius:50%; background:var(--teal); border:2px solid #fff; }
+  .cx .ev.idea::before { background:var(--mari); }
+  .cx .ev small { color:var(--muted); display:block; font-size:11.5px; }
+  .cx .idea-b { font-size:10.5px; font-weight:700; color:#7A4A00; background:var(--mari-soft); border:1px solid #F6D69A; padding:0 6px; border-radius:4px; margin-left:4px; }
+
+  /* reports */
+  .cx .big { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .cx .big .q { font-size:13px; color:var(--muted); }
+  .cx .big .a { font-size:26px; font-weight:700; line-height:1.15; }
+  .cx .big .x { font-size:12.5px; color:var(--muted); }
+  .cx .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; margin-top:10px; }
+  .cx .funnel div { height:22px; border-radius:4px; background:var(--teal); color:#fff; font-size:12px; padding:2px 8px; margin-bottom:4px; }
+  .cx table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .cx th { text-align:left; color:var(--muted); font-weight:600; border-bottom:1px solid var(--line); padding:5px 6px; }
+  .cx td { border-bottom:1px solid #F0F2F5; padding:5px 6px; }
+  .cx .helpgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }
+  .cx .hb { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13px; }
+  .cx .hb b { display:block; margin-bottom:4px; }
+  .cx .pick { margin-top:8px; }
+  @media (max-width:760px){ .cx .nav{display:none} .cx .list,.cx .prof{display:none} }
+</style>
+
+<div class="cx">
+
+<h2>Chatmo — UX concept v1</h2>
+<p class="lead">Chatmo is a calm sales assistant for Facebook shops. It replies to customers, notices who they are, and only asks the owner for help when it really needs it.</p>
+<p class="sub">Who it's for: a shop owner in Dhaka, often on the phone, not technical, busy. So every screen answers one question, and every AI action explains itself.</p>
+
+<h3>Six design rules</h3>
+<div class="principles">
+  <div class="pr"><b>Start with "what needs me"</b><span>The home screen is a short to-do list, not a wall of numbers.</span></div>
+  <div class="pr ai"><b>The AI shows its work</b><span>Every tag and saved fact has a "why". Marigold = something the AI noticed.</span></div>
+  <div class="pr"><b>Help lives where you are</b><span>ⓘ tips, plain-word labels, empty screens that teach the next step.</span></div>
+  <div class="pr"><b>One screen, one job</b><span>6 menu items, not 15. Advanced options hide until needed.</span></div>
+  <div class="pr"><b>You're always in control</b><span>Take over in one tap. Clear "AI" vs "You" labels everywhere.</span></div>
+  <div class="pr"><b>Bangla-friendly, phone-friendly</b><span>A font that reads well in Bangla and English. Works on a small screen.</span></div>
+</div>
+
+<h3>1 · Home: "Today"</h3>
+<p class="sub">Opens to what needs the owner, then how the AI did, then what it noticed.</p>
+<div class="app" data-choice="home" onclick="toggleSelect(this)">
+  <div class="nav">
+    <div class="brand">chat<i>mo</i></div>
+    <div class="ni on">Today <em>3</em></div>
+    <div class="ni">Inbox <small>24</small></div>
+    <div class="ni">Customers</div>
+    <div class="ni">Posts <small>💡</small></div>
+    <div class="ni">Reports</div>
+    <div class="ni">Teach the AI</div>
+    <div class="ni" style="margin-top:18px">Settings</div>
+    <div class="ni">Help</div>
+  </div>
+  <div class="main">
+    <p class="hello">Good evening, Rumana</p>
+    <div class="hint">Since 9am the AI answered 41 chats for you. 3 people need you.</div>
+
+    <div class="need">
+      <div class="h">Needs you now <span class="hint">These are chats the AI handed to you</span></div>
+      <div class="row"><div class="av">TR</div><div class="t"><b>Tasnim Rahman</b> <span class="tag hot">Complaint</span><div>Wrong size, wants an exchange. Waiting 26 min.</div></div><span class="btn pri">Open chat</span></div>
+      <div class="row"><div class="av">SH</div><div class="t"><b>Sabbir Hossain</b> <span class="tag warm">Asked for discount</span><div>Wants 2 panjabis for less. Your rule says fixed price.</div></div><span class="btn">Open chat</span></div>
+      <div class="row"><div class="av">NJ</div><div class="t"><b>Nusrat Jahan</b> <span class="tag hot">Hot lead</span><div>Asked you to call her today at 8pm.</div></div><span class="btn">Call reminder</span></div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><b>86%</b><span>Chats the AI finished alone <span class="tip">i</span></span></div>
+      <div class="kpi"><b>38 sec</b><span>Average first reply</span></div>
+      <div class="kpi"><b>12</b><span>New hot leads today</span></div>
+    </div>
+
+    <div class="noticed">
+      <div class="h">What the AI noticed today</div>
+      <ul>
+        <li>9 people asked about the <b>Teal Saree</b> — it's your most-asked product this week.</li>
+        <li>Rafiq became <span class="tag vip">VIP</span> <span class="why">— why: 4th order, ৳9,800 total</span></li>
+        <li>5 people asked "Chittagong delivery time?" and the AI didn't know. <u>Teach the answer</u></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<h3>2 · Inbox: chat with a live profile</h3>
+<p class="sub">Mix of A + B from before. AI actions appear inside the chat as small marigold notes; the profile on the right fills in as the chat happens.</p>
+<div class="inbox" data-choice="inbox" onclick="toggleSelect(this)">
+  <div class="list">
+    <div class="tabs"><b>Needs you 3</b><span>AI is on it 21</span><span>Done</span></div>
+    <div class="li on"><b>Nusrat Jahan</b><span class="tag hot">Hot lead</span> 2m</div>
+    <div class="li"><b>Rafiq Ahmed</b><span class="tag vip">VIP</span> 6m</div>
+    <div class="li"><b>Sabbir Hossain</b><span class="tag warm">Discount?</span> 14m</div>
+    <div class="li"><b>Mitu Akter</b><span class="tag cold">Cold</span> 2d</div>
+  </div>
+  <div class="chat">
+    <div class="ch"><b>Nusrat Jahan</b><span class="tag hot">Hot lead</span><span class="st">● AI is replying</span><span class="btn" style="margin-left:auto">Take over</span></div>
+    <div class="msgs">
+      <div class="m c">আপু, টিল শাড়িটা কি আছে? দাম কত?</div>
+      <div class="lbl">AI</div>
+      <div class="m ai">জি আপু 😊 টিল জামদানি শাড়িটা স্টকে আছে। দাম ৳৩,৮৫০। কাল যেটায় কমেন্ট করেছিলেন, এটাই সেটা।</div>
+      <div class="note">AI linked this chat to her comment on yesterday's post 💡</div>
+      <div class="m c">বিয়ের জন্য লাগবে শুক্রবারের আগে। মিরপুর ১০। রাত ৮টায় একটা কল দিবেন?</div>
+      <div class="note">Tagged Hot lead — why: has a date, gave address, asked for a call</div>
+      <div class="note">Saved: Mirpur 10 · needs by Friday · call at 8pm</div>
+    </div>
+  </div>
+  <div class="prof">
+    <b>Nusrat Jahan</b><br><span class="hint">Customer for 3 months</span>
+    <h5>What we know</h5>
+    <div class="kv"><span>Area</span><span>Mirpur 10</span></div>
+    <div class="kv new"><span>Needs by</span><span>Friday</span></div>
+    <div class="kv new"><span>Occasion</span><span>Wedding</span></div>
+    <div class="kv"><span>Likes</span><span>Sarees, teal</span></div>
+    <div class="kv new"><span>Call at</span><span>8pm today</span></div>
+    <h5>Her numbers</h5>
+    <div class="kv"><span>Orders</span><span>2 · ৳5,600</span></div>
+    <div class="kv"><span>Chats before 1st order</span><span>9</span></div>
+    <h5>Team note</h5>
+    <div class="hint">Prefers bKash. Polite, quick to decide.</div>
+  </div>
+</div>
+
+<h3>3 · Customer page: the whole journey</h3>
+<p class="sub">Every touch in one timeline. Reactions and comments are an extra idea, marked 💡.</p>
+<div class="grid2" data-choice="customer" onclick="toggleSelect(this)">
+  <div class="big">
+    <b style="font-size:16px">Nusrat Jahan</b> <span class="tag hot">Hot lead</span><span class="tag vip">Repeat buyer</span>
+    <div class="tl">
+      <div class="ev idea">Reacted ❤️ to "New jamdani collection" post<span class="idea-b">💡 Idea from Mahadi</span><small>Mon 9:12pm</small></div>
+      <div class="ev idea">Commented "price koto?" on the Teal Saree post<span class="idea-b">💡</span><small>Tue 10:40pm · AI replied in comment + sent details to inbox</small></div>
+      <div class="ev">Chatted on Messenger: price, Friday delivery, call request<small>Wed 8:05pm · 6 messages</small></div>
+      <div class="ev">Tagged Hot lead by the AI<small>why: has a date, gave address, asked for a call</small></div>
+      <div class="ev" style="color:var(--muted)">Next: call her at 8pm today</div>
+    </div>
+  </div>
+  <div class="big">
+    <div class="q">Her numbers</div>
+    <table>
+      <tr><td>First contact</td><td><b>3 months ago</b></td></tr>
+      <tr><td>Orders</td><td><b>2</b> · ৳5,600 total</td></tr>
+      <tr><td>Messages before 1st order</td><td><b>9</b> <span class="hint">(shop avg 7)</span></td></tr>
+      <tr><td>Days from first chat to order</td><td><b>2.5</b></td></tr>
+      <tr><td>Usually chats at</td><td><b>9–11pm</b></td></tr>
+      <tr><td>Most interested in</td><td><b>Sarees, three-piece</b></td></tr>
+      <tr><td>Returned / cancelled</td><td><b>0</b></td></tr>
+    </table>
+  </div>
+</div>
+
+<h3>4 · Reports: answers, not charts</h3>
+<p class="sub">Each report starts with a plain sentence answer. The chart is there if you want more.</p>
+<div data-choice="reports" onclick="toggleSelect(this)">
+  <div class="grid2">
+    <div class="big"><div class="q">How many messages before someone orders?</div><div class="a">7 messages</div><div class="x">on average, last 30 days. Down from 9 — the AI answers faster.</div></div>
+    <div class="big"><div class="q">How long from first chat to order?</div><div class="a">1.8 days</div><div class="x">Half of buyers order on the same day.</div></div>
+    <div class="big"><div class="q">How many chats become orders?</div><div class="a">18%</div><div class="x">112 of 620 chats. Hot leads convert at 46%.</div></div>
+    <div class="big"><div class="q">How much did the AI do alone?</div><div class="a">86%</div><div class="x">354 of 412 chats, no person needed.</div></div>
+  </div>
+  <div class="grid2">
+    <div class="big"><div class="q">From chat to order <span class="tip">i</span></div>
+      <div class="funnel" style="margin-top:6px">
+        <div style="width:100%">620 started a chat</div>
+        <div style="width:62%">385 asked about a product</div>
+        <div style="width:33%">204 became leads</div>
+        <div style="width:18%;min-width:110px">112 ordered</div>
+      </div></div>
+    <div class="big"><div class="q">Top customers</div>
+      <table><tr><th>Customer</th><th>Orders</th><th>Spent</th><th>Msgs/order</th></tr>
+      <tr><td>Rafiq Ahmed</td><td>4</td><td>৳9,800</td><td>3</td></tr>
+      <tr><td>Nusrat Jahan</td><td>2</td><td>৳5,600</td><td>9</td></tr>
+      <tr><td>Mitu Akter</td><td>1</td><td>৳2,450</td><td>14</td></tr></table></div>
+  </div>
+  <p class="sub" style="margin-top:8px">Also planned: busiest hours, questions the AI couldn't answer, why sales were lost, which posts bring the most chats 💡.</p>
+</div>
+
+<h3>5 · How help works</h3>
+<div class="helpgrid">
+  <div class="hb"><b>First-time tour</b>5 short steps the first time: connect page → add products → set rules → test the AI → go live.</div>
+  <div class="hb"><b>ⓘ next to every number</b>Tap to see what it means in one sentence, e.g. "Hot lead = likely to buy within 3 days".</div>
+  <div class="hb"><b>Empty screens teach</b>No customers yet? "Your customers appear here after their first message. Send a test message to see how it works."</div>
+  <div class="hb"><b>"Why?" on every AI action</b>Every tag, saved fact and handover shows the reason. Wrong? Tap "Not right" and the AI learns.</div>
+</div>
+
+<p class="sub pick" style="margin-top:22px">Click the screens you like (you can pick several). Tell me in the terminal what feels right and what's missing.</p>
+</div>
+
+    </div>
+  </div>
+
+<script>function toggleSelect(el){el.classList.toggle('selected')}</script><script src="pages-nav.js"></script>
+</body>
+</html>
